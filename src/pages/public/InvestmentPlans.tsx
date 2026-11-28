@@ -142,12 +142,12 @@ export default function InvestmentPlans() {
                   }`}
                 >
                   <div>
-                    <div className="h-36 w-full overflow-hidden border-b border-[#DCE4EC]">
+                    <div className="min-h-36 w-full overflow-hidden border-b border-[#DCE4EC] bg-[#EDF3F7] flex items-center justify-center">
                       <ResilientImage
                         src={guide.image}
                         alt={guide.title}
                         fallbackLabel={guide.title}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-contain p-2"
                       />
                     </div>
                     <div className="p-5 space-y-2">
@@ -209,7 +209,7 @@ export default function InvestmentPlans() {
                   className="bg-white border border-[#DCE4EC] rounded-[5px] overflow-hidden flex flex-col justify-between shadow-[0_2px_8px_rgba(27,73,98,0.06)]"
                 >
                   <div>
-                    <div className="h-44 w-full overflow-hidden border-b border-[#DCE4EC]">
+                    <div className="min-h-44 w-full overflow-hidden border-b border-[#DCE4EC] bg-[#EDF3F7] flex items-center justify-center">
                       <ResilientImage
                         src={plan.image}
                         alt={`${plan.name} — ${plan.categoryLabel}`}
