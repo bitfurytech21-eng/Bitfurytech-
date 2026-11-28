@@ -259,34 +259,20 @@ export default function About() {
             className="pointer-events-none absolute inset-x-0 top-0 h-[520px] overflow-hidden select-none"
           >
             <img
-              src="/assets/aistudio/IMG_8246_9a69804d.jpeg"
+              src="/images/team-meeting-fade.webp"
               alt=""
               loading="lazy"
               decoding="async"
-              className="h-full w-full object-cover object-center opacity-70"
+              className="h-full w-full object-cover object-center opacity-35"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-white/82 to-white" />
-            <img
-              src="/assets/aistudio/IMG_8225_3a0fd053.png"
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="absolute left-0 top-0 h-[440px] w-auto opacity-90 brightness-[0.92]"
-            />
-            <img
-              src="/assets/aistudio/IMG_8225_3a0fd053.png"
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="hidden sm:block absolute right-0 top-6 h-[400px] w-auto -scale-x-100 opacity-85 brightness-[0.92]"
-            />
           </div>
 
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-14">
             <div className="grid md:grid-cols-2 gap-6">
               <div className="bg-white/95 backdrop-blur-[2px] border border-[#DCE4EC] rounded-[5px] p-7 space-y-3 shadow-[0_2px_8px_rgba(27,73,98,0.06)]">
                 <p className="text-xs font-heading font-bold uppercase tracking-wider text-[#B92841]">
-                  <EditorialIcon name="mission" className="mb-4 size-12" />
+                  <EditorialIcon name="mission" className="bf-purpose-icon mb-4 size-12" />
                   Our Mission
                 </p>
                 <h2 className="text-xl font-heading font-bold text-[#102030]">
@@ -299,16 +285,14 @@ export default function About() {
               </div>
               <div className="bg-white/95 backdrop-blur-[2px] border border-[#DCE4EC] rounded-[5px] p-7 space-y-3 shadow-[0_2px_8px_rgba(27,73,98,0.06)]">
                 <p className="text-xs font-heading font-bold uppercase tracking-wider text-[#B92841]">
-                  <EditorialIcon name="oversight" className="mb-4 size-12" />
-                  Our Approach &amp; IPC Oversight
+                  <EditorialIcon name="horizon" className="bf-purpose-icon mb-4 size-12" />
+                  Our Vision
                 </p>
                 <h2 className="text-xl font-heading font-bold text-[#102030]">
-                  Investment Policy Committee (IPC)
+                  A more informed investment landscape
                 </h2>
                 <p className="text-sm text-[#5A6B7C] leading-relaxed">
-                  The Investment Policy Committee oversees the company’s investment policy with
-                  research support. Published plan information explains how each option is structured
-                  and identifies its terms and associated risks.
+                  Our vision is to make investment information and account services easier to access, understand, and compare. We aim to support more informed decisions through clear plan details, useful research, and transparent communication.
                 </p>
               </div>
             </div>
