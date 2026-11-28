@@ -323,6 +323,48 @@ export default function Home() {
         </div>
       </section>
 
+      {/* 3b. People, leadership and investment approach */}
+      <section className="relative isolate overflow-hidden border-b border-[#DCE4EC] bg-white" aria-labelledby="people-approach-heading">
+        <div className="mx-auto max-w-7xl space-y-9 px-4 py-16 sm:px-6 lg:px-8">
+          <div className="max-w-3xl space-y-3">
+            <span className="block h-1.5 w-20 bg-[#E94D65]" aria-hidden="true" />
+            <p className="text-xs font-heading font-bold uppercase tracking-[0.18em] text-[#B92841]">People and perspective</p>
+            <h2 id="people-approach-heading" className="text-3xl font-heading font-bold tracking-tight text-[#102F43] sm:text-4xl">A considered approach to investment</h2>
+            <p className="max-w-2xl text-base leading-7 text-[#536477]">Meet the people and working approach behind our investment information, research and client services.</p>
+          </div>
+
+          <figure className="overflow-hidden rounded-xl border border-[#DCE4EC] bg-white shadow-[0_8px_28px_rgba(16,47,67,0.10)]">
+            <div className="bg-[#EDF3F7]">
+              <img src="/images/team-meeting-fade.webp" alt="Investment professionals reviewing market information together" loading="lazy" decoding="async" className="block h-auto max-h-[560px] w-full object-contain" />
+            </div>
+            <figcaption className="border-t border-[#DCE4EC] px-5 py-4 text-sm leading-6 text-[#536477]">Collaborative review of portfolio information and market research.</figcaption>
+          </figure>
+
+          <div className="grid gap-5 md:grid-cols-2">
+            <article className="grid overflow-hidden rounded-xl border border-[#DCE4EC] bg-white shadow-[0_5px_20px_rgba(16,47,67,0.07)] sm:grid-cols-[minmax(140px,0.85fr)_1.15fr]">
+              <div className="flex items-center justify-center bg-[#EDF3F7] p-3">
+                <img src="/assets/editorial/team.png" alt="BitfuryTech team" loading="lazy" decoding="async" className="block h-full max-h-[320px] w-full object-contain" />
+              </div>
+              <div className="flex flex-col justify-center p-6 sm:p-7">
+                <span className="mb-4 block h-1.5 w-16 bg-[#E94D65]" aria-hidden="true" />
+                <h3 className="text-2xl font-heading font-bold text-[#102F43]">Our Vision</h3>
+                <p className="mt-3 text-sm leading-7 text-[#536477]">Building a more informed investment experience through clarity, thoughtful research and responsible decision-making.</p>
+              </div>
+            </article>
+            <article className="grid overflow-hidden rounded-xl border border-[#DCE4EC] bg-white shadow-[0_5px_20px_rgba(16,47,67,0.07)] sm:grid-cols-[minmax(140px,0.85fr)_1.15fr]">
+              <div className="flex items-center justify-center bg-[#EDF3F7] p-3">
+                <img src="/assets/editorial/mission.png" alt="BitfuryTech investment leadership" loading="lazy" decoding="async" className="block h-full max-h-[320px] w-full object-contain" />
+              </div>
+              <div className="flex flex-col justify-center p-6 sm:p-7">
+                <span className="mb-4 block h-1.5 w-16 bg-[#E94D65]" aria-hidden="true" />
+                <h3 className="text-2xl font-heading font-bold text-[#102F43]">Our Mission</h3>
+                <p className="mt-3 text-sm leading-7 text-[#536477]">Helping clients navigate investment information with accessible tools, transparent processes and responsive support.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
       {/* 4. Featured Opportunities Grouped by Asset Class */}
       <section className="bg-white border-b border-[#DCE4EC]" aria-labelledby="featured-sectors-heading">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8">
