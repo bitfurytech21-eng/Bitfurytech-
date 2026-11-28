@@ -365,3 +365,43 @@
     background-size: 46px 46px, 46px 46px, auto, auto;
   }
 }
+
+
+/* Subtle continuous motion for the Our Vision and Our Mission artwork. */
+.bf-purpose-icon {
+  display: inline-block;
+  transform-origin: 50% 55%;
+  animation: bf-purpose-drift 3.8s ease-in-out infinite;
+  will-change: transform;
+}
+.bf-purpose-icon path,
+.bf-purpose-icon circle,
+.bf-purpose-icon line,
+.bf-purpose-icon polyline,
+.bf-purpose-icon polygon {
+  stroke-dasharray: 240;
+  stroke-dashoffset: 0;
+  animation: bf-purpose-draw 5.5s ease-in-out infinite;
+}
+.bf-purpose-icon:nth-of-type(2) {
+  animation-delay: -1.4s;
+}
+@keyframes bf-purpose-drift {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+  50% { transform: translateY(-5px) rotate(-2deg) scale(1.045); }
+}
+@keyframes bf-purpose-draw {
+  0%, 100% { stroke-dashoffset: 0; }
+  50% { stroke-dashoffset: 18; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf-purpose-icon,
+  .bf-purpose-icon path,
+  .bf-purpose-icon circle,
+  .bf-purpose-icon line,
+  .bf-purpose-icon polyline,
+  .bf-purpose-icon polygon {
+    animation: none !important;
+    will-change: auto;
+  }
+}
