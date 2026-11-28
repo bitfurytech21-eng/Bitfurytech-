@@ -315,3 +315,53 @@
 @media (max-width: 420px) {
   .financial-amount--lg { font-size: clamp(1.25rem, 5.2vw, 1.5rem); }
 }
+
+
+/* Services page: AssetCrest-inspired deep navy grid treatment */
+.bf-services-theme {
+  --bf-service-rose: #e45b78;
+  min-height: 100%;
+  color: #edf3f8;
+  background-color: #17364b;
+  background-image:
+    linear-gradient(rgba(150, 184, 204, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(150, 184, 204, 0.055) 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 0%, rgba(42, 91, 119, 0.28), transparent 70%),
+    linear-gradient(145deg, #1b3b50 0%, #17364b 52%, #142f43 100%);
+  background-size: 58px 58px, 58px 58px, auto, auto;
+}
+.bf-services-theme .public-hero {
+  background: transparent;
+  border-color: rgba(221, 232, 241, 0.12);
+}
+.bf-services-theme .bg-white,
+.bf-services-theme .bg-\[\#F6F8FA\] {
+  background-color: transparent;
+}
+.bf-services-theme .border-\[\#DCE4EC\],
+.bf-services-theme .border {
+  border-color: rgba(204, 224, 238, 0.2);
+}
+.bf-services-theme .text-\[\#102030\] {
+  color: #f5f7fa;
+}
+.bf-services-theme .text-\[\#5A6B7C\] {
+  color: #d0dce5;
+}
+.bf-services-theme .text-\[\#B92841\] {
+  color: #f07891;
+}
+.bf-services-theme .text-\[\#F4BAC4\] {
+  color: #f18aa0;
+}
+.bf-services-theme .shadow-\[0_2px_8px_rgba\(27\,73\,98\,0\.06\)\] {
+  box-shadow: none;
+}
+.bf-services-theme a:focus-visible {
+  outline-color: #f07891;
+}
+@media (max-width: 640px) {
+  .bf-services-theme {
+    background-size: 46px 46px, 46px 46px, auto, auto;
+  }
+}
