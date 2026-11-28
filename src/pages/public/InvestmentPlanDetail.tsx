@@ -91,12 +91,12 @@ export default function InvestmentPlanDetail() {
                   </div>
                 </div>
 
-                <div className="lg:col-span-5 min-w-0 min-h-[280px] rounded-[5px] overflow-hidden border border-[#DCE4EC] bg-[#EDF3F7] flex items-center justify-center p-2">
+                <div className="lg:col-span-5 min-w-0 rounded-[5px] overflow-hidden border border-[#DCE4EC] bg-[#EDF3F7] flex items-center justify-center p-2">
                   <ResilientImage
                     src={plan.image}
                     alt={`${plan.name} — ${plan.categoryLabel}`}
                     fallbackLabel={plan.categoryLabel}
-                    className="w-full h-full object-contain p-3"
+                    className="block w-full h-auto max-h-[560px] object-contain"
                   />
                 </div>
               </section>
