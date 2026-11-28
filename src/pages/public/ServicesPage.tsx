@@ -63,6 +63,7 @@ const RESEARCH_TOPICS = [
 export default function ServicesPage() {
   return (
     <PublicLayout>
+      <div className="bf-services-theme">
       <section className="public-hero text-white border-b border-white/15">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-3">
           <p className="text-xs font-heading font-bold uppercase tracking-wider text-[#F4BAC4]">
@@ -149,6 +150,7 @@ export default function ServicesPage() {
             </Link>
           </div>
         </div>
+      </div>
       </div>
     </PublicLayout>
   );
