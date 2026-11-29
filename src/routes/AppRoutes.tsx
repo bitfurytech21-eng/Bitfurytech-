@@ -10,6 +10,7 @@ import AssetClassPage from "../pages/public/AssetClassPage";
 import PropertiesPage from "../pages/public/PropertiesPage";
 import HowItWorks from "../pages/public/HowItWorks";
 import FAQ from "../pages/public/FAQ";
+import PublicHelpCenter from "../pages/public/PublicHelpCenter";
 import ResearchPage from "../pages/public/ResearchPage";
 import Contact from "../pages/public/Contact";
 import { PrivacyPage, TermsPage } from "../pages/public/LegalPages";
@@ -106,6 +107,7 @@ export default function AppRoutes() {
       <Route path="/research" element={<ResearchPage />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="/faq" element={<FAQ />} />
+      <Route path="/help-center" element={<PublicHelpCenter />} />
       <Route path="/terms" element={<TermsPage />} />
       <Route path="/privacy" element={<PrivacyPage />} />
 
