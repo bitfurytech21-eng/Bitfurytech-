@@ -13,6 +13,7 @@ const NAV_LINKS = [
   { to: "/properties", label: "Properties" },
   { to: "/how-it-works", label: "How It Works" },
   { to: "/contact", label: "Contact" },
+  { to: "/help-center", label: "Help Centre" },
 ];
 
 export default function PublicLayout({ children }: { children?: React.ReactNode }) {
@@ -295,6 +296,11 @@ export default function PublicLayout({ children }: { children?: React.ReactNode 
               <li>
                 <Link to="/contact" className="hover:text-[#E94D65] transition-colors">
                   Contact Desk
+                </Link>
+              </li>
+              <li>
+                <Link to="/help-center" className="hover:text-[#E94D65] transition-colors">
+                  Help Centre &amp; Guides
                 </Link>
               </li>
             </ul>
