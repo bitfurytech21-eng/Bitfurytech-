@@ -28,6 +28,7 @@ import Referrals from "../pages/dashboard/Referrals";
 import Profile from "../pages/dashboard/Profile";
 import Settings from "../pages/dashboard/Settings";
 import Documents from "../pages/dashboard/Documents";
+import HelpCenter from "../pages/dashboard/HelpCenter";
 import TradingDesk from "../pages/dashboard/TradingDesk";
 import {
   DashboardPropertiesPage,
@@ -133,6 +134,7 @@ export default function AppRoutes() {
         <Route path="/transactions/:id" element={<TransactionDetailsPage />} />
         <Route path="/referrals" element={<Referrals />} />
         <Route path="/documents" element={<Documents />} />
+        <Route path="/help" element={<HelpCenter />} />
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/settings" element={<Settings />} />
