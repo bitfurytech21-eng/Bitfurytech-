@@ -8,6 +8,7 @@ import {
   Compass,
   FileText,
   FolderOpen,
+  CircleHelp,
   Home,
   LayoutDashboard,
   LogOut,
@@ -41,6 +42,7 @@ export const DASHBOARD_NAV_ITEMS: DashboardNavItem[] = [
   { to: "/transactions", label: "Transactions", icon: FileText },
   { to: "/referrals", label: "Referral Program", icon: Share2 },
   { to: "/documents", label: "Documents", icon: FolderOpen },
+  { to: "/help", label: "Help Docs", icon: CircleHelp },
   { to: "/profile", label: "Profile", icon: User },
   { to: "/settings", label: "Settings", icon: Settings },
 ];
