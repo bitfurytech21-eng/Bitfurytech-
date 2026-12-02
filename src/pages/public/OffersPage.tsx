@@ -31,14 +31,6 @@ const batches = [
 
 const historyPhotos = [
   {
-    src: "/assets/aistudio/IMG_8366_b9bc1bf3.jpeg",
-    alt: "Executives presenting company performance charts in a boardroom",
-  },
-  {
-    src: "/assets/aistudio/IMG_8367_1fea0347.jpeg",
-    alt: "Leadership team meeting around a table with financial charts displayed",
-  },
-  {
     src: "/assets/aistudio/IMG_8379_6de454a7.jpeg",
     alt: "Colleagues reviewing business information together in a modern office",
   },
