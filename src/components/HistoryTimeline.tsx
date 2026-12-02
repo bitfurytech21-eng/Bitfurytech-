@@ -5,16 +5,12 @@ const milestones = [
     date: "2011–2016",
     title: "Bitcoin Mining & Custom Silicon",
     copy: "Bitfury began in the Bitcoin ecosystem, building expertise in mining operations and developing proprietary ASIC semiconductor technology. This early work established a foundation in digital infrastructure and applied engineering.",
-    image: "/assets/aistudio/c9d1cd5d-361a-72ac-7842-0d0d62fc526e_b56f286f.jpeg",
-    alt: "Executive portrait in a contemporary office",
     imageFirst: false,
   },
   {
     date: "2016–2020",
     title: "Data Centers & Infrastructure",
     copy: "The company expanded its infrastructure capabilities, including modular data centers and large-scale facilities. These efforts extended Bitfury's work across the hardware, operations, and systems that support digital networks.",
-    image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1600&q=85",
-    alt: "Rows of servers in a data center",
     imageFirst: true,
   },
   {
@@ -66,17 +62,19 @@ export default function HistoryTimeline() {
               <h3 className="mb-6 text-2xl font-heading font-bold leading-tight text-[#102030] sm:text-3xl">
                 {item.title}
               </h3>
-              <div className="grid items-start gap-6 md:grid-cols-2 md:gap-8">
-                <div className={`overflow-hidden rounded-sm bg-[#EEF2F5] ${item.imageFirst ? "md:order-1" : "md:order-2"}`}>
-                  <img
-                    src={item.image}
-                    alt={item.alt}
-                    loading="lazy"
-                    decoding="async"
-                    className="aspect-[16/10] h-full w-full object-cover"
-                  />
-                </div>
-                <p className={`text-base leading-[1.9] text-[#303B46] sm:text-lg ${item.imageFirst ? "md:order-2" : "md:order-1"}`}>
+              <div className={`grid items-start gap-6 md:gap-8 ${item.image ? "md:grid-cols-2" : "md:grid-cols-1"}`}>
+                {item.image && (
+                  <div className={`overflow-hidden rounded-sm bg-[#EEF2F5] ${item.imageFirst ? "md:order-1" : "md:order-2"}`}>
+                    <img
+                      src={item.image}
+                      alt={item.alt}
+                      loading="lazy"
+                      decoding="async"
+                      className="aspect-[16/10] h-full w-full object-cover"
+                    />
+                  </div>
+                )}
+                <p className={`text-base leading-[1.9] text-[#303B46] sm:text-lg ${item.image ? (item.imageFirst ? "md:order-2" : "md:order-1") : ""}`}>
                   {item.copy}
                 </p>
               </div>
