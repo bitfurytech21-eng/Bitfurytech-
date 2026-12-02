@@ -5,6 +5,7 @@ import PublicLayout from "../../components/PublicLayout";
 import ResilientImage from "../../components/ResilientImage";
 import { buttonClasses } from "../../components/ui";
 import CompanyOverviewVideo from "../../components/CompanyOverviewVideo";
+import HistoryTimeline from "../../components/HistoryTimeline";
 import { LEADERSHIP_TEAM } from "../../data/leadershipTeam";
 import { REGISTERED_OFFICE } from "../../data/locations";
 
@@ -125,6 +126,7 @@ export default function About() {
       </section>
 
       <div className="bg-white">
+        <HistoryTimeline />
         {/* 2. Who We Are & Company Certificate */}
         <div className="border-b border-[#DCE4EC]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-12">
