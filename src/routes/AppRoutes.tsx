@@ -2,6 +2,7 @@ import { Link, Navigate, Route, Routes } from "react-router-dom";
 import PublicLayout from "../layouts/PublicLayout";
 import ProtectedRoute from "./ProtectedRoute";
 import Home from "../pages/public/Home";
+import OffersPage from "../pages/public/OffersPage";
 import About from "../pages/public/About";
 import ServicesPage from "../pages/public/ServicesPage";
 import InvestmentPlans from "../pages/public/InvestmentPlans";
@@ -97,6 +98,7 @@ export default function AppRoutes() {
       <Route path="/" element={<Home />} />
       <Route path="/about" element={<About />} />
       <Route path="/services" element={<ServicesPage />} />
+      <Route path="/offers" element={<OffersPage />} />
       <Route path="/investments-catalog" element={<InvestmentPlans />} />
       <Route path="/investments-catalog/:planId" element={<InvestmentPlanDetail />} />
       <Route path="/sectors/:assetClass" element={<AssetClassPage />} />
