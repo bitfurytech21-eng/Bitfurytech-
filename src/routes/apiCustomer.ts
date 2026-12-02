@@ -381,54 +381,33 @@ export function createCustomerRouter(): Router {
       return;
     }
 
-    const safeUserTag = user.id.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24) || "investor";
-    const finalName = `avatar_${safeUserTag}_${Date.now()}_${randomUUID().slice(0, 8)}${ext}`;
-    const targetPath = path.resolve(AVATAR_UPLOADS_DIR, finalName);
-    if (!targetPath.startsWith(AVATAR_UPLOADS_DIR + path.sep)) {
-      res.status(400).json({ error: "Invalid avatar storage path." });
-      return;
-    }
-
     try {
-      let previousUrl: string | null = null;
-      if (!isDatabaseConfigured) {
-        previousUrl = getMockUserProfile(user.id, {
-          email: user.email,
-          name: user.name,
-          emailVerified: user.emailVerified,
-        }).photoUrl ?? null;
-      } else {
-        const current = await queryDatabase<{ image: string | null }>(
-          'SELECT image FROM "user" WHERE id = $1 LIMIT 1',
-          [user.id]
-        );
-        previousUrl = current.rows[0]?.image ?? null;
-      }
-
-      await fs.mkdir(AVATAR_UPLOADS_DIR, { recursive: true });
-      await fs.writeFile(targetPath, buffer, { flag: "wx" });
-      const photoUrl = `/uploads/avatars/${finalName}`;
-
+      // Store the validated image directly in Better Auth's persistent Neon user.image
+      // column. The previous implementation wrote to the Render instance filesystem,
+      // which is ephemeral and caused avatars to disappear after a restart/redeploy.
       if (!isDatabaseConfigured) {
         const role = await resolveBetterAuthRole(user.id, user.email).catch(() => "investor" as const);
         updateMockUserProfile(
           user.id,
-          { photoUrl },
+          { photoUrl: dataUrl },
           { email: user.email, name: user.name, emailVerified: user.emailVerified, role }
         );
       } else {
-        await queryDatabase('UPDATE "user" SET image = $1, "updatedAt" = now() WHERE id = $2', [
-          photoUrl,
-          user.id,
-        ]);
+        const updated = await queryDatabase(
+          'UPDATE "user" SET image = $1, "updatedAt" = now() WHERE id = $2 RETURNING id',
+          [dataUrl, user.id]
+        );
+        if (!updated.rowCount) {
+          res.status(404).json({ error: "Profile account not found." });
+          return;
+        }
       }
 
-      await removePreviousAvatarFile(previousUrl);
-      res.status(201).json({ ok: true, photoUrl });
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+      res.status(201).json({ ok: true, photoUrl: dataUrl });
     } catch (error) {
-      await fs.unlink(targetPath).catch(() => undefined);
-      console.error("Investor profile photo upload failed:", error);
-      res.status(500).json({ error: "Unable to save profile photo." });
+      console.error("Investor profile photo persistence failed:", error);
+      res.status(500).json({ error: "Unable to save profile photo to your account." });
     }
   });
 
