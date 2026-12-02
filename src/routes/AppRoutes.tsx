@@ -20,6 +20,7 @@ import Register from "../pages/auth/Register";
 import ForgotPassword from "../pages/auth/ForgotPassword";
 import ResetPassword from "../pages/auth/ResetPassword";
 import Overview from "../pages/dashboard/Overview";
+import DashboardOffers from "../pages/dashboard/DashboardOffers";
 import { WalletPage } from "../pages/app/WalletFinancePages";
 import MyInvestments from "../pages/dashboard/MyInvestments";
 import Invest from "../pages/dashboard/Invest";
@@ -125,6 +126,7 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute mode="customer" />}>
         <Route path="/app" element={<Navigate to="/dashboard" replace />} />
         <Route path="/dashboard" element={<Overview />} />
+        <Route path="/dashboard/offers" element={<DashboardOffers />} />
         <Route path="/dashboard/opportunities" element={<InvestmentOpportunitiesPage />} />
         <Route path="/dashboard/properties" element={<DashboardPropertiesPage />} />
         <Route path="/invest" element={<Invest />} />
