@@ -62,7 +62,7 @@ export default function OffersPage() {
         <section className="bg-[#F6F8FA] border-y border-[#DCE4EC]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20 grid lg:grid-cols-[1fr_.85fr] gap-10 items-center">
             <div><SectionTitle eyebrow="Programme background" title="The origin of BitfuryTech investment programmes" text="The programme concept was developed around the increased demand for flexible, home-based access to financial education and investment information during the COVID-19 pandemic. The team’s stated aim was to make resources and account services accessible to people exploring digital assets, equities and property." /><p className="text-sm text-[#5A6B7C] leading-7">Applicants should independently review the risks of each investment product and rely on the official product documentation rather than promotional descriptions alone.</p></div>
-            <img src="/images/bitfury-history-1.webp" alt="Business team working together" className="w-full h-80 object-cover" loading="lazy" />
+            <img src="/images/team-meeting-fade.webp" alt="Business team working together" className="w-full h-80 object-cover" loading="lazy" />
           </div>
         </section>
 
