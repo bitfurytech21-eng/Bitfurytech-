@@ -393,14 +393,18 @@ export function createCustomerRouter(): Router {
           { email: user.email, name: user.name, emailVerified: user.emailVerified, role }
         );
       } else {
-        const updated = await queryDatabase(
-          'UPDATE "user" SET image = $1, "updatedAt" = now() WHERE id = $2 RETURNING id',
+        const updated = await queryDatabase<{ image: string | null }>(
+          'UPDATE "user" SET image = $1, "updatedAt" = now() WHERE id = $2 RETURNING image',
           [dataUrl, user.id]
         );
-        if (!updated.rowCount) {
-          res.status(404).json({ error: "Profile account not found." });
+        const persistedPhotoUrl = updated.rows[0]?.image ?? null;
+        if (!persistedPhotoUrl) {
+          res.status(404).json({ error: "Profile account not found or photo was not persisted." });
           return;
         }
+        res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+        res.status(201).json({ ok: true, photoUrl: persistedPhotoUrl });
+        return;
       }
 
       res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
