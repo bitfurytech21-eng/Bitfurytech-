@@ -302,7 +302,7 @@ export function isSafeProfilePhotoUrl(url?: string | null): url is string {
   return (
     url.startsWith("/uploads/avatars/") ||
     url.startsWith("https://") ||
-    /^data:image\\/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(url)
+    /^data:image\/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(url)
   );
 }
 
