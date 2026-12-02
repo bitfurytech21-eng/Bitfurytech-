@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import Sidebar, { DASHBOARD_NAV_ITEMS } from "../components/dashboard/Sidebar";
 import Topbar, { BreadcrumbSegment } from "../components/dashboard/Topbar";
+import { useDashboardTheme } from "../context/DashboardThemeContext";
 import { useAuth } from "../hooks/useAuth";
 import { NotificationMessage, sessionApiRequest } from "../services/dashboardApi";
 
@@ -72,6 +73,7 @@ export default function DashboardLayout({
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { user, profile, isAdmin, signOutUser } = useAuth();
+  const { isNavyTheme } = useDashboardTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationMessage[]>([]);
   const [walletBalance, setWalletBalance] = useState<number>(profile?.walletBalance ?? 0);
@@ -133,7 +135,13 @@ export default function DashboardLayout({
   };
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#EAF4FC] text-[#102030] flex">
+    <div
+      className={`min-h-screen w-full max-w-full overflow-x-clip flex transition-colors duration-200 ${
+        isNavyTheme
+          ? "bf-dashboard-navy bg-[#0B1D2E] text-[#F3F7FB]"
+          : "bg-[#EAF4FC] text-[#102030]"
+      }`}
+    >
       <Sidebar
         walletBalance={profile?.walletBalance ?? walletBalance}
         totalDeposit={totalDeposit}
@@ -172,7 +180,11 @@ export default function DashboardLayout({
           onSignOut={() => void handleSignOut()}
         />
 
-        <main className="flex-1 min-w-0 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6 bg-[#EAF4FC]">
+        <main
+          className={`flex-1 min-w-0 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6 transition-colors duration-200 ${
+            isNavyTheme ? "bg-[#0B1D2E]" : "bg-[#EAF4FC]"
+          }`}
+        >
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#DCE4EC] pb-4 min-w-0">
             <div className="min-w-0">
               <h1 className="text-xl sm:text-2xl font-bold font-heading tracking-tight text-[#102030] break-words">

@@ -47,6 +47,10 @@ interface PlatformUserRow {
   phone: string;
   walletBalance: number;
   accountStatus: string;
+  accountType?: "individual" | "joint";
+  jointHolderName?: string;
+  jointHolderEmail?: string;
+  jointActivatedAt?: string | null;
   createdAt: string | null;
 }
 
@@ -92,6 +96,7 @@ export default function ManageUsers() {
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"All" | "Active" | "Inactive">("All");
+  const [ownershipFilter, setOwnershipFilter] = useState<"All" | "individual" | "joint">("All");
   const [togglingUid, setTogglingUid] = useState<string | null>(null);
 
   // Edit user modal state
@@ -157,17 +162,21 @@ export default function ManageUsers() {
     const q = search.trim().toLowerCase();
     return users.filter((u) => {
       const active = isUserActive(u.accountStatus);
+      const normalizedType = u.accountType === "joint" ? "joint" : "individual";
       if (statusFilter === "Active" && !active) return false;
       if (statusFilter === "Inactive" && active) return false;
+      if (ownershipFilter !== "All" && normalizedType !== ownershipFilter) return false;
       if (!q) return true;
       return (
         u.displayName.toLowerCase().includes(q) ||
         u.email.toLowerCase().includes(q) ||
         (u.username || "").toLowerCase().includes(q) ||
+        (u.jointHolderName || "").toLowerCase().includes(q) ||
+        (u.jointHolderEmail || "").toLowerCase().includes(q) ||
         u.uid.toLowerCase().includes(q)
       );
     });
-  }, [users, search, statusFilter]);
+  }, [users, search, statusFilter, ownershipFilter]);
 
   const stats = useMemo(() => {
     const activeCount = users.filter((u) => isUserActive(u.accountStatus)).length;
@@ -440,6 +449,30 @@ export default function ManageUsers() {
       ),
     },
     {
+      key: "ownership",
+      header: "Ownership",
+      render: (u) =>
+        u.accountType === "joint" ? (
+          <div className="min-w-[170px] text-xs">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-[4px] border border-[#1B4962] bg-[#1B4962] text-white text-[10px] font-semibold uppercase tracking-wider">
+              Joint Account
+            </span>
+            <p className="font-medium text-[#102030] mt-1 truncate">
+              {u.jointHolderName || "Co-Holder Listed"}
+            </p>
+            {u.jointHolderEmail && (
+              <p className="font-mono text-[11px] text-[#5A6B7C] truncate">
+                {u.jointHolderEmail}
+              </p>
+            )}
+          </div>
+        ) : (
+          <span className="inline-flex items-center px-2 py-0.5 rounded-[4px] border border-[#DCE4EC] bg-[#F6F8FA] text-[#4A5B6C] text-[10px] font-semibold uppercase tracking-wider">
+            Individual
+          </span>
+        ),
+    },
+    {
       key: "status",
       header: "Status",
       render: (u) => {
@@ -635,6 +668,18 @@ export default function ManageUsers() {
                   className="w-full sm:w-auto rounded-md border border-[#DCE4EC] bg-white pl-8 pr-3 py-1.5 text-xs text-[#102030] placeholder:text-[#5A6B7C] focus:border-[#1B4962] focus:outline-none"
                 />
               </div>
+              <SelectInput
+                value={ownershipFilter}
+                onChange={(e) =>
+                  setOwnershipFilter(e.target.value as "All" | "individual" | "joint")
+                }
+                aria-label="Filter account ownership"
+                className="w-auto py-1.5 text-xs"
+              >
+                <option value="All">All Ownership</option>
+                <option value="individual">Individual</option>
+                <option value="joint">Joint Account</option>
+              </SelectInput>
               <SelectInput
                 value={statusFilter}
                 onChange={(e) =>
@@ -907,6 +952,21 @@ export default function ManageUsers() {
                 maxLength={240}
               />
             </FormField>
+
+            <div className="rounded-[5px] bg-[#F6F8FA] border border-[#DCE4EC] p-3 text-xs space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-[#102030]">Account Ownership Mode</span>
+                <span className="font-semibold text-[#1B4962]">
+                  {editingUser.accountType === "joint" ? "Joint Account" : "Individual Account"}
+                </span>
+              </div>
+              {editingUser.accountType === "joint" && (
+                <p className="text-[#4A5B6C]">
+                  Co-Holder: <strong className="text-[#102030]">{editingUser.jointHolderName || "—"}</strong>{" "}
+                  ({editingUser.jointHolderEmail || "—"})
+                </p>
+              )}
+            </div>
 
             <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-[#DCE4EC]">
               <Button

@@ -18,6 +18,10 @@ import {
   userEmailExists,
   verifyAdminPasscode,
 } from "../services/adminAccessService.ts";
+import {
+  applyAccountOwnershipUpdate,
+  validateAccountOwnershipInput,
+} from "../services/accountOwnershipService.ts";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const failedAttemptsByIp = new Map<string, { count: number; resetAtMs: number }>();
@@ -379,6 +383,103 @@ export function createAdminAccessRouter(): Router {
       }
     }
   );
+
+  router.post("/register-investor", async (req: Request, res: Response) => {
+    noStore(res);
+    if (!isSafeSameOriginMutation(req)) {
+      res.status(403).json({ error: "Cross-origin registration request blocked." });
+      return;
+    }
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const fullName = typeof body.fullName === "string" ? body.fullName.trim().slice(0, 120) : "";
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase().slice(0, 200) : "";
+    const password = typeof body.password === "string" ? body.password : "";
+    const usernameCheck = validateUsername(typeof body.username === "string" ? body.username : "");
+    const rawAccountType = body.accountType === undefined ? "individual" : body.accountType;
+
+    if (fullName.length < 2 || fullName.length > 120) {
+      res.status(400).json({ error: "Enter your full name (2 to 120 characters)." });
+      return;
+    }
+    if (!usernameCheck.valid) {
+      res.status(400).json({ error: usernameCheck.error || "Enter a valid username." });
+      return;
+    }
+    if (!email || !EMAIL_RE.test(email)) {
+      res.status(400).json({ error: "Enter a valid email address." });
+      return;
+    }
+    if (password.length < 8 || password.length > 128) {
+      res.status(400).json({ error: "Password must be between 8 and 128 characters." });
+      return;
+    }
+
+    const ownershipCheck = validateAccountOwnershipInput({
+      accountType: rawAccountType,
+      jointHolderName: body.jointHolderName,
+      jointHolderEmail: body.jointHolderEmail,
+      primaryEmail: email,
+    });
+    if (ownershipCheck.ok === false) {
+      res.status(400).json({ error: ownershipCheck.error });
+      return;
+    }
+
+    try {
+      const signUpRes = await betterAuthInstance.api.signUpEmail({
+        body: {
+          name: fullName,
+          email,
+          password,
+          username: usernameCheck.normalized,
+        } as Parameters<typeof betterAuthInstance.api.signUpEmail>[0]["body"],
+        headers: fromNodeHeaders(req.headers),
+        asResponse: true,
+      });
+
+      const signUpBody = (await signUpRes.json().catch(() => ({}))) as {
+        user?: { id?: string; email?: string; name?: string; emailVerified?: boolean };
+        message?: string;
+        error?: string;
+      };
+
+      if (!signUpRes.ok || !signUpBody.user?.id) {
+        res.status(signUpRes.status >= 400 ? signUpRes.status : 400).json({
+          error: signUpBody.message || signUpBody.error || "Registration failed. Please check your details.",
+        });
+        return;
+      }
+
+      forwardAuthHeaders(signUpRes, res);
+
+      let ownershipOutcome: Awaited<ReturnType<typeof applyAccountOwnershipUpdate>> | undefined;
+      if (ownershipCheck.accountType === "joint") {
+        ownershipOutcome = await applyAccountOwnershipUpdate({
+          userId: signUpBody.user.id,
+          primaryName: fullName,
+          primaryEmail: signUpBody.user.email || email,
+          accountType: "joint",
+          jointHolderName: ownershipCheck.jointHolderName,
+          jointHolderEmail: ownershipCheck.jointHolderEmail,
+          source: "registration",
+          actorUid: signUpBody.user.id,
+          actorEmail: signUpBody.user.email || email,
+          role: "investor",
+        });
+      }
+
+      res.status(201).json({
+        ok: true,
+        user: signUpBody.user,
+        ...(ownershipOutcome
+          ? { ownership: ownershipOutcome.ownership, notifications: ownershipOutcome.notifications }
+          : {}),
+      });
+    } catch (error) {
+      console.error("Investor registration error:", error);
+      res.status(503).json({ error: "Unable to complete investor registration right now." });
+    }
+  });
 
   return router;
 }

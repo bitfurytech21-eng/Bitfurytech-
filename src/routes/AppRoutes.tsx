@@ -47,6 +47,7 @@ import AdminInvestmentPlans from "../pages/admin/InvestmentPlans";
 import AdminWalletsPage from "../pages/admin/AdminWallets";
 import AdminDeposits from "../pages/admin/Deposits";
 import FinancialApprovalCenter from "../pages/admin/FinancialApprovalCenter";
+import AdminOffersPortal from "../pages/admin/OffersPortal";
 import AdminWithdrawals from "../pages/admin/Withdrawals";
 import AdminInvestments from "../pages/admin/Investments";
 import { AdminNotificationsPage } from "../pages/admin/AdminPages";
@@ -160,6 +161,7 @@ export default function AppRoutes() {
         <Route path="/admin/investments" element={<AdminInvestments />} />
         <Route path="/admin/deposits" element={<AdminDeposits />} />
         <Route path="/admin/financial-approvals" element={<FinancialApprovalCenter />} />
+        <Route path="/admin/offers" element={<AdminOffersPortal />} />
         <Route path="/admin/payment-wallets" element={<PaymentWalletsPage />} />
         <Route path="/admin/withdrawals" element={<AdminWithdrawals />} />
         <Route path="/admin/transactions" element={<AdminTransactionsPage />} />

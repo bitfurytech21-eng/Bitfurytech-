@@ -71,6 +71,10 @@ interface MockUserInfo {
   preferredRail: string;
   emailAlerts: boolean;
   twoFactorEnabled: boolean;
+  accountType: "individual" | "joint";
+  jointHolderName: string;
+  jointHolderEmail: string;
+  jointActivatedAt: string | null;
   accountStatus: "Active" | "Review" | "Suspended";
   photoUrl?: string | null;
   createdAt: string;
@@ -275,6 +279,10 @@ export function registerMockUser(user: {
       preferredRail: "USDT (TRC20)",
       emailAlerts: true,
       twoFactorEnabled: false,
+      accountType: "individual",
+      jointHolderName: "",
+      jointHolderEmail: "",
+      jointActivatedAt: null,
       accountStatus: "Active",
       createdAt: now,
       updatedAt: now,
@@ -325,6 +333,10 @@ export function getMockUserProfile(
     preferredRail: info.preferredRail,
     emailAlerts: info.emailAlerts,
     twoFactorEnabled: info.twoFactorEnabled,
+    accountType: info.accountType,
+    jointHolderName: info.jointHolderName,
+    jointHolderEmail: info.jointHolderEmail,
+    jointActivatedAt: info.jointActivatedAt,
     kycStatus: info.kycStatus,
     role: fallback?.role || "investor",
     accountStatus: info.accountStatus,
@@ -345,6 +357,10 @@ export function updateMockUserProfile(
     preferredRail?: string;
     emailAlerts?: boolean;
     twoFactorEnabled?: boolean;
+    accountType?: "individual" | "joint";
+    jointHolderName?: string;
+    jointHolderEmail?: string;
+    jointActivatedAt?: string | null;
     photoUrl?: string | null;
   },
   fallback?: { email?: string | null; name?: string | null; emailVerified?: boolean; role?: string }
@@ -369,6 +385,10 @@ export function updateMockUserProfile(
   if (patch.preferredRail !== undefined) info.preferredRail = patch.preferredRail;
   if (patch.emailAlerts !== undefined) info.emailAlerts = patch.emailAlerts;
   if (patch.twoFactorEnabled !== undefined) info.twoFactorEnabled = patch.twoFactorEnabled;
+  if (patch.accountType !== undefined) info.accountType = patch.accountType;
+  if (patch.jointHolderName !== undefined) info.jointHolderName = patch.jointHolderName;
+  if (patch.jointHolderEmail !== undefined) info.jointHolderEmail = patch.jointHolderEmail;
+  if (patch.jointActivatedAt !== undefined) info.jointActivatedAt = patch.jointActivatedAt;
   if (patch.photoUrl !== undefined) info.photoUrl = patch.photoUrl || null;
   info.updatedAt = new Date().toISOString();
   return getMockUserProfile(userId, fallback);
@@ -1109,6 +1129,10 @@ export function getMockAdminData() {
           role: "investor",
           kycStatus: u.kycStatus,
           accountStatus: u.accountStatus,
+          accountType: u.accountType,
+          jointHolderName: u.jointHolderName,
+          jointHolderEmail: u.jointHolderEmail,
+          jointActivatedAt: u.jointActivatedAt,
           createdAt: u.createdAt,
           investmentsCount: userInvs.length,
           transactionsCount: userTxs.length,
@@ -1993,5 +2017,80 @@ export function hasMockUserEmail(email: string): boolean {
 
 export function hasAnyMockUser(): boolean {
   return usersById.size > 0;
+}
+
+export function getMockCustomerOfferBaseMetrics(userId: string) {
+  const user = usersById.get(userId);
+  if (!user || isMockUserBlocked(userId, user.email)) return null;
+  const userInvs = investments.filter((i) => i.userId === userId);
+  const userTxs = transactions.filter((t) => t.userId === userId);
+  const wallet = getOrCreateWallet(userId);
+  const totalDeposit = money(
+    userTxs
+      .filter((t) => t.type === "Deposit" && t.status === "Completed")
+      .reduce((sum, t) => sum + t.amount, 0)
+  );
+  const totalInvest = money(
+    userInvs
+      .filter((i) => i.status === "Active" || i.status === "Completed")
+      .reduce((sum, i) => sum + i.amount, 0)
+  );
+  const planNames = Array.from(new Set(userInvs.map((i) => i.planName).filter(Boolean)));
+  return {
+    uid: user.id,
+    email: user.email,
+    displayName: user.name,
+    accountStatus: user.accountStatus,
+    accountCreatedAt: user.createdAt,
+    walletBalance: wallet.availableBalance,
+    totalDeposit,
+    totalInvest,
+    planNames,
+  };
+}
+
+export function creditMockOfferReward(params: {
+  userId: string;
+  amount: number;
+  method: string;
+  reference: string;
+  description: string;
+  notificationTitle: string;
+  notificationBody: string;
+}): { transactionId: string; reference: string; newWalletBalance: number } | null {
+  const user = usersById.get(params.userId);
+  if (!user || isMockUserBlocked(params.userId, user.email)) return null;
+  const amount = money(params.amount);
+  if (!(amount > 0)) return null;
+  const wallet = getOrCreateWallet(params.userId);
+  wallet.availableBalance = money(wallet.availableBalance + amount);
+  const nowIso = new Date().toISOString();
+  const transactionId = randomUUID();
+  transactions.unshift({
+    id: transactionId,
+    userId: params.userId,
+    userEmail: user.email,
+    type: "Profit",
+    method: params.method,
+    amount,
+    destination: "Deposit Interest & Custody Wallet",
+    reference: params.reference,
+    status: "Completed",
+    currency: "USD",
+    description: params.description,
+    createdAt: nowIso,
+    updatedAt: nowIso,
+  });
+  addMockUserNotification(
+    params.userId,
+    "Settlement",
+    params.notificationTitle,
+    params.notificationBody
+  );
+  return {
+    transactionId,
+    reference: params.reference,
+    newWalletBalance: wallet.availableBalance,
+  };
 }
 

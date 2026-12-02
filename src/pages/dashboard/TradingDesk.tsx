@@ -16,6 +16,7 @@ import {
   NotificationBanner,
   SkeletonBlock,
 } from "../../components/ui";
+import { useDashboardTheme } from "../../context/DashboardThemeContext";
 import { useAuth } from "../../hooks/useAuth";
 import { sessionApiRequest } from "../../services/dashboardApi";
 import {
@@ -60,14 +61,21 @@ function defaultSymbolForCategory(cat: MandateCategory): string {
 
 export default function TradingDesk() {
   const { user } = useAuth();
+  const { isNavyTheme } = useDashboardTheme();
   const [plans, setPlans] = useState<InvestmentMandate[]>(INVESTMENT_MANDATES);
   const [category, setCategory] = useState<"all" | MandateCategory>("all");
   const [selectedId, setSelectedId] = useState<string>(INVESTMENT_MANDATES[0].id);
   const [symbol, setSymbol] = useState<string>("BITSTAMP:BTCUSD");
   const [interval, setInterval] = useState<"15" | "60" | "240" | "D" | "W">("60");
-  const [chartTheme, setChartTheme] = useState<"light" | "dark">("light");
+  const [chartTheme, setChartTheme] = useState<"light" | "dark">(
+    isNavyTheme ? "dark" : "light"
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setChartTheme(isNavyTheme ? "dark" : "light");
+  }, [isNavyTheme]);
 
   const loadMandates = useCallback(async () => {
     setLoading(true);

@@ -5,12 +5,16 @@ const milestones = [
     date: "2011–2016",
     title: "Bitcoin Mining & Custom Silicon",
     copy: "Bitfury began in the Bitcoin ecosystem, building expertise in mining operations and developing proprietary ASIC semiconductor technology. This early work established a foundation in digital infrastructure and applied engineering.",
+    image: "/assets/aistudio/IMG_8660_a9e30c44.jpeg",
+    alt: "BitfuryTech leadership reviewing strategic indicators and market growth metrics",
     imageFirst: false,
   },
   {
     date: "2016–2020",
     title: "Data Centers & Infrastructure",
     copy: "The company expanded its infrastructure capabilities, including modular data centers and large-scale facilities. These efforts extended Bitfury's work across the hardware, operations, and systems that support digital networks.",
+    image: "/assets/aistudio/IMG_8661_677a521d.jpeg",
+    alt: "Renewable energy and digital infrastructure supporting scalable operations",
     imageFirst: true,
   },
   {
@@ -81,9 +85,6 @@ export default function HistoryTimeline() {
             </article>
           ))}
         </div>
-        <p className="mt-5 text-xs leading-relaxed text-[#7A8792]">
-          Historical details are presented as a corporate overview. Verify dates, ownership, market-share estimates, and financial commitments against primary records before publication.
-        </p>
       </div>
     </section>
   );

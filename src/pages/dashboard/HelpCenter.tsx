@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowDownCircle, ArrowUpRight, BookOpen, CheckCircle2, ChevronDown,
+  ArrowDownCircle, ArrowUpRight, BookOpen, ChevronDown,
   CircleHelp, FileText, KeyRound, LayoutDashboard, ShieldCheck, Wallet,
 } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";

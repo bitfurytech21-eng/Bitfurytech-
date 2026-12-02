@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import {
   ArrowDownCircle,
   ArrowUpRight,
+  Award,
   Bell,
   Building2,
   FileText,
@@ -23,6 +24,7 @@ import {
   WalletCards,
   X,
 } from "lucide-react";
+import { useDashboardTheme } from "../../context/DashboardThemeContext";
 
 export interface AdminNavItem {
   to: string;
@@ -40,6 +42,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { to: "/admin/investments", label: "Investments", icon: TrendingUp },
   { to: "/admin/deposits", label: "Deposits", icon: ArrowDownCircle },
   { to: "/admin/financial-approvals", label: "Financial Approvals", icon: WalletCards },
+  { to: "/admin/offers", label: "Offer Portal", icon: Award },
   { to: "/admin/payment-wallets", label: "Payment Wallets", icon: Wallet },
   { to: "/admin/withdrawals", label: "Withdrawals", icon: ArrowUpRight },
   { to: "/admin/transactions", label: "Transactions", icon: FileText },
@@ -76,15 +79,24 @@ function AdminSidebarContent({
   onCloseMobile?: () => void;
 }) {
   const { pathname } = useLocation();
+  const { isNavyTheme } = useDashboardTheme();
 
   return (
-    <div className="flex flex-col justify-between h-full bg-[#1B4962] text-slate-100">
+    <div
+      className={`flex flex-col justify-between h-full text-slate-100 transition-colors duration-200 ${
+        isNavyTheme ? "bg-[#0F263B]" : "bg-[#1B4962]"
+      }`}
+    >
       <div>
-        <div className="h-16 px-5 flex items-center justify-between border-b border-white/15 bg-[#1F3649]">
+        <div
+          className={`h-16 px-5 flex items-center justify-between border-b border-white/15 ${
+            isNavyTheme ? "bg-[#0B1E30]" : "bg-[#1F3649]"
+          }`}
+        >
           <Link
             to="/admin"
             onClick={onNavigate}
-            className="inline-flex items-center gap-2 rounded-md bg-white px-2 py-1 whitespace-nowrap shrink-0"
+            className="bf-logo-pill inline-flex items-center gap-2 rounded-md bg-white px-2 py-1 whitespace-nowrap shrink-0"
           >
             <img
               src="/images/brand/bitfurylogo.png"
@@ -107,7 +119,11 @@ function AdminSidebarContent({
           )}
         </div>
 
-        <div className="px-5 py-3.5 border-b border-white/15 bg-[#14374B]">
+        <div
+          className={`px-5 py-3.5 border-b border-white/15 ${
+            isNavyTheme ? "bg-[#132F48]" : "bg-[#14374B]"
+          }`}
+        >
           <div className="flex items-center gap-2.5 text-xs font-semibold text-[#FFD1D8]">
             <span className="h-7 w-7 rounded-md bg-[#E25B63] text-white flex items-center justify-center shrink-0">
               <Shield className="w-4 h-4" strokeWidth={2.1} />
@@ -177,6 +193,8 @@ export default function AdminSidebar({
   onCloseMobile,
   onSignOut,
 }: AdminSidebarProps) {
+  const { isNavyTheme } = useDashboardTheme();
+
   useEffect(() => {
     if (!mobileOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -188,7 +206,13 @@ export default function AdminSidebar({
 
   return (
     <>
-      <aside className="hidden lg:block w-64 shrink-0 border-r border-[#14374B] bg-[#1B4962]">
+      <aside
+        className={`hidden lg:block w-64 shrink-0 border-r transition-colors duration-200 ${
+          isNavyTheme
+            ? "border-[#1E3F5C] bg-[#0F263B]"
+            : "border-[#14374B] bg-[#1B4962]"
+        }`}
+      >
         <div className="sticky top-0 h-screen overflow-y-auto">
           <AdminSidebarContent onSignOut={onSignOut} />
         </div>

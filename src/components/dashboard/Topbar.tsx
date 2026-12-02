@@ -6,11 +6,14 @@ import {
   FolderOpen,
   LogOut,
   Menu,
+  Moon,
   Settings,
   Shield,
+  Sun,
   User,
   Wallet,
 } from "lucide-react";
+import { useDashboardTheme } from "../../context/DashboardThemeContext";
 import { DropdownItem, DropdownMenu } from "../ui";
 import {
   formatTimestamp,
@@ -51,6 +54,7 @@ export default function Topbar({
   onOpenMobileMenu,
   onSignOut,
 }: TopbarProps) {
+  const { isNavyTheme, toggleTheme } = useDashboardTheme();
   const [notifOpen, setNotifOpen] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
 
@@ -128,7 +132,11 @@ export default function Topbar({
   const safePhoto = isSafeProfilePhotoUrl(photoUrl) ? photoUrl : null;
 
   return (
-    <header className="sticky top-0 z-30 h-16 bg-[#1F3649] border-b border-white/15 px-4 sm:px-8 flex items-center justify-between gap-4 text-white">
+    <header
+      className={`sticky top-0 z-30 h-16 border-b border-white/15 px-4 sm:px-8 flex items-center justify-between gap-4 text-white transition-colors duration-200 ${
+        isNavyTheme ? "bg-[#0B1E30]" : "bg-[#1F3649]"
+      }`}
+    >
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
@@ -158,7 +166,50 @@ export default function Topbar({
         </div>
       </div>
 
-      <div className="flex items-center gap-3 shrink-0">
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={isNavyTheme}
+          aria-label={
+            isNavyTheme
+              ? "Switch dashboard background to Light Canvas"
+              : "Switch dashboard background to Navy Dark Blue"
+          }
+          title={
+            isNavyTheme
+              ? "Switch dashboard background to Light"
+              : "Switch dashboard background to Navy Dark Blue"
+          }
+          onClick={toggleTheme}
+          className={`inline-flex items-center gap-2 min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-[5px] border text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+            isNavyTheme
+              ? "border-[#7EC4EA]/45 bg-[#1B4962] hover:bg-[#235A78] text-white"
+              : "border-white/20 bg-white/10 hover:bg-white/15 text-white"
+          }`}
+        >
+          {isNavyTheme ? (
+            <Moon className="w-4 h-4 text-[#7EC4EA] shrink-0" strokeWidth={2} />
+          ) : (
+            <Sun className="w-4 h-4 text-[#FCD34D] shrink-0" strokeWidth={2} />
+          )}
+          <span className="hidden md:inline">{isNavyTheme ? "Navy Blue" : "Light"}</span>
+          <span
+            aria-hidden="true"
+            className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full border transition-colors ${
+              isNavyTheme
+                ? "bg-[#E94D65] border-[#E94D65]"
+                : "bg-white/20 border-white/30"
+            }`}
+          >
+            <span
+              className={`inline-block h-2.5 w-2.5 rounded-full bg-white transition-transform ${
+                isNavyTheme ? "translate-x-3.5" : "translate-x-0.5"
+              }`}
+            />
+          </span>
+        </button>
+
         <div ref={notifRef} className="relative">
           <button
             type="button"

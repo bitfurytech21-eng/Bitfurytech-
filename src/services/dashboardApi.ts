@@ -176,6 +176,10 @@ export interface UserAccount {
   preferredRail: "USDT (TRC20)" | "Bitcoin (BTC)" | "Ethereum (ETH)" | "Bank Wire";
   emailAlerts: boolean;
   twoFactorEnabled: boolean;
+  accountType?: "individual" | "joint";
+  jointHolderName?: string;
+  jointHolderEmail?: string;
+  jointActivatedAt?: string | null;
   kycStatus?: string;
   hasPasswordProvider?: boolean;
   role: "investor" | "admin";

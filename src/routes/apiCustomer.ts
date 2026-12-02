@@ -31,6 +31,12 @@ import {
   buildInvestmentAgreementDocument,
   buildTransactionDocument,
 } from "../services/institutionalDocuments.ts";
+import { getCustomerOfferStatus } from "../services/offerService.ts";
+import {
+  applyAccountOwnershipUpdate,
+  ensureAccountOwnershipSchema,
+  validateAccountOwnershipInput,
+} from "../services/accountOwnershipService.ts";
 
 const VALID_RAILS = new Set(["USDT (TRC20)", "Bitcoin (BTC)", "Ethereum (ETH)", "Bank Wire"]);
 const AVATAR_UPLOADS_DIR = path.resolve(process.cwd(), "uploads", "avatars");
@@ -152,6 +158,7 @@ export function createCustomerRouter(): Router {
       return;
     }
     try {
+      await ensureAccountOwnershipSchema();
       const result = await queryDatabase<{
         uid: string;
         username: string | null;
@@ -167,6 +174,10 @@ export function createCustomerRouter(): Router {
         preferredRail: string | null;
         emailAlerts: boolean | null;
         twoFactorEnabled: boolean | null;
+        accountType: string | null;
+        jointHolderName: string | null;
+        jointHolderEmail: string | null;
+        jointActivatedAt: Date | string | null;
         kycStatus: string | null;
         accountStatus: string | null;
         hasPasswordProvider: boolean;
@@ -185,6 +196,10 @@ export function createCustomerRouter(): Router {
                 COALESCE(p.preferred_rail, 'USDT (TRC20)') AS "preferredRail",
                 COALESCE(p.email_alerts, true) AS "emailAlerts",
                 COALESCE(p.two_factor_enabled, false) AS "twoFactorEnabled",
+                COALESCE(p.account_type, 'individual') AS "accountType",
+                COALESCE(p.joint_holder_name, '') AS "jointHolderName",
+                COALESCE(p.joint_holder_email, '') AS "jointHolderEmail",
+                p.joint_activated_at AS "jointActivatedAt",
                 COALESCE(p.kyc_status, 'not_submitted') AS "kycStatus",
                 COALESCE(p.account_status, 'Active') AS "accountStatus",
                 EXISTS (
@@ -215,6 +230,10 @@ export function createCustomerRouter(): Router {
           preferredRail: row.preferredRail ?? "USDT (TRC20)",
           emailAlerts: Boolean(row.emailAlerts ?? true),
           twoFactorEnabled: Boolean(row.twoFactorEnabled ?? false),
+          accountType: row.accountType === "joint" ? "joint" : "individual",
+          jointHolderName: row.jointHolderName ?? "",
+          jointHolderEmail: row.jointHolderEmail ?? "",
+          jointActivatedAt: row.jointActivatedAt ? new Date(row.jointActivatedAt).toISOString() : null,
           kycStatus: row.kycStatus ?? "not_submitted",
           hasPasswordProvider: Boolean(row.hasPasswordProvider),
           role,
@@ -283,16 +302,64 @@ export function createCustomerRouter(): Router {
       patch.twoFactorEnabled = body.twoFactorEnabled;
     }
 
+    const hasOwnershipFields =
+      body.accountType !== undefined ||
+      body.jointHolderName !== undefined ||
+      body.jointHolderEmail !== undefined;
+    const ownershipValidation = hasOwnershipFields
+      ? validateAccountOwnershipInput({
+          accountType: body.accountType,
+          jointHolderName: body.jointHolderName,
+          jointHolderEmail: body.jointHolderEmail,
+          primaryEmail: user.email || "",
+        })
+      : null;
+
+    if (ownershipValidation && ownershipValidation.ok === false) {
+      res.status(400).json({ error: ownershipValidation.error });
+      return;
+    }
+
+    const ownershipSource =
+      body.ownershipSource === "registration" ? "registration" : "dashboard_settings";
+
     const role = await resolveBetterAuthRole(user.id, user.email).catch(() => "investor" as const);
     if (!isDatabaseConfigured) {
       try {
-        const updated = updateMockUserProfile(user.id, patch, {
+        let updated = updateMockUserProfile(user.id, patch, {
           email: user.email,
           name: user.name,
           emailVerified: user.emailVerified,
           role,
         });
-        res.json({ ok: true, profile: updated });
+        let ownershipOutcome:
+          | Awaited<ReturnType<typeof applyAccountOwnershipUpdate>>
+          | undefined;
+        if (ownershipValidation && ownershipValidation.ok) {
+          ownershipOutcome = await applyAccountOwnershipUpdate({
+            userId: user.id,
+            primaryName: patch.displayName ?? updated.displayName ?? user.name ?? "",
+            primaryEmail: user.email || updated.email || "",
+            accountType: ownershipValidation.accountType,
+            jointHolderName: ownershipValidation.jointHolderName,
+            jointHolderEmail: ownershipValidation.jointHolderEmail,
+            source: ownershipSource,
+            actorUid: user.id,
+            actorEmail: user.email || "",
+            role,
+          });
+          updated = getMockUserProfile(user.id, {
+            email: user.email,
+            name: user.name,
+            emailVerified: user.emailVerified,
+            role,
+          });
+        }
+        res.json({
+          ok: true,
+          profile: updated,
+          ...(ownershipOutcome ? { ownership: ownershipOutcome.ownership, notifications: ownershipOutcome.notifications } : {}),
+        });
       } catch (error) {
         const status = Number((error as { statusCode?: number }).statusCode) || 400;
         res.status(status).json({ error: error instanceof Error ? error.message : "Unable to update profile." });
@@ -342,7 +409,27 @@ export function createCustomerRouter(): Router {
           patch.twoFactorEnabled ?? null,
         ]
       );
-      res.json({ ok: true });
+      let ownershipOutcome:
+        | Awaited<ReturnType<typeof applyAccountOwnershipUpdate>>
+        | undefined;
+      if (ownershipValidation && ownershipValidation.ok) {
+        ownershipOutcome = await applyAccountOwnershipUpdate({
+          userId: user.id,
+          primaryName: patch.displayName ?? user.name ?? "",
+          primaryEmail: user.email || "",
+          accountType: ownershipValidation.accountType,
+          jointHolderName: ownershipValidation.jointHolderName,
+          jointHolderEmail: ownershipValidation.jointHolderEmail,
+          source: ownershipSource,
+          actorUid: user.id,
+          actorEmail: user.email || "",
+          role,
+        });
+      }
+      res.json({
+        ok: true,
+        ...(ownershipOutcome ? { ownership: ownershipOutcome.ownership, notifications: ownershipOutcome.notifications } : {}),
+      });
     } catch (error) {
       console.error("Neon profile update failed:", error);
       res.status(502).json({ error: "Unable to update profile details." });
@@ -864,6 +951,26 @@ export function createCustomerRouter(): Router {
     } catch (error) {
       console.error("Notification mark all read failed:", error);
       res.status(502).json({ error: "Unable to mark all notifications as read." });
+    }
+  });
+
+  router.get("/offers/my-status", ...requireVerifiedSession, async (req: BetterAuthRequest, res) => {
+    const userId = req.betterAuthSession?.user.id;
+    if (!userId) {
+      res.status(401).json({ error: "Authentication required." });
+      return;
+    }
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+    try {
+      const payload = await getCustomerOfferStatus(userId);
+      if (!payload) {
+        res.status(404).json({ error: "Customer offer profile not found." });
+        return;
+      }
+      res.json(payload);
+    } catch (error) {
+      console.error("Customer offer status fetch failed:", error);
+      res.status(503).json({ error: "Unable to load BitfuryTech offer qualification status." });
     }
   });
 

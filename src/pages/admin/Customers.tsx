@@ -30,6 +30,10 @@ interface AdminCustomerRow {
   referralBonus: number;
   role: string;
   accountStatus: string;
+  accountType?: "individual" | "joint";
+  jointHolderName?: string;
+  jointHolderEmail?: string;
+  jointActivatedAt?: string | null;
   kycStatus: string;
   createdAt: string | null;
   investmentsCount: number;
@@ -47,6 +51,7 @@ export default function AdminCustomers() {
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [ownershipFilter, setOwnershipFilter] = useState<"All" | "individual" | "joint">("All");
   const [selected, setSelected] = useState<AdminCustomerRow | null>(null);
   const [editStatus, setEditStatus] = useState("Active");
   const [savingStatus, setSavingStatus] = useState(false);
@@ -79,17 +84,21 @@ export default function AdminCustomers() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return customers.filter((c) => {
+      const normalizedType = c.accountType === "joint" ? "joint" : "individual";
       if (statusFilter !== "All" && c.accountStatus !== statusFilter) return false;
+      if (ownershipFilter !== "All" && normalizedType !== ownershipFilter) return false;
       if (!q) return true;
       return (
         c.displayName.toLowerCase().includes(q) ||
         (c.username || "").toLowerCase().includes(q) ||
         c.email.toLowerCase().includes(q) ||
+        (c.jointHolderName || "").toLowerCase().includes(q) ||
+        (c.jointHolderEmail || "").toLowerCase().includes(q) ||
         c.uid.toLowerCase().includes(q) ||
         c.country.toLowerCase().includes(q)
       );
     });
-  }, [customers, search, statusFilter]);
+  }, [customers, search, statusFilter, ownershipFilter]);
 
   const openInspector = (customer: AdminCustomerRow) => {
     setSelected(customer);
@@ -164,6 +173,30 @@ export default function AdminCustomers() {
           <p className="text-[11px] text-slate-500">{c.email}</p>
         </div>
       ),
+    },
+    {
+      key: "ownership",
+      header: "Account Type",
+      render: (c) =>
+        c.accountType === "joint" ? (
+          <div className="min-w-[170px] text-xs">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-[4px] border border-[#1B4962] bg-[#1B4962] text-white text-[10px] font-semibold uppercase tracking-wider">
+              Joint Account
+            </span>
+            <p className="font-medium text-slate-800 mt-1 truncate">
+              {c.jointHolderName || "Co-Holder Listed"}
+            </p>
+            {c.jointHolderEmail && (
+              <p className="font-mono text-[11px] text-slate-500 truncate">
+                {c.jointHolderEmail}
+              </p>
+            )}
+          </div>
+        ) : (
+          <span className="inline-flex items-center px-2 py-0.5 rounded-[4px] border border-slate-200 bg-slate-50 text-slate-700 text-[10px] font-semibold uppercase tracking-wider">
+            Individual
+          </span>
+        ),
     },
     {
       key: "country",
@@ -263,6 +296,16 @@ export default function AdminCustomers() {
                 />
               </div>
               <SelectInput
+                value={ownershipFilter}
+                onChange={(e) => setOwnershipFilter(e.target.value as "All" | "individual" | "joint")}
+                aria-label="Filter account ownership type"
+                className="w-auto py-1.5 text-xs"
+              >
+                <option value="All">All Ownership</option>
+                <option value="individual">Individual</option>
+                <option value="joint">Joint Account</option>
+              </SelectInput>
+              <SelectInput
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
                 aria-label="Filter customer status"
@@ -333,6 +376,47 @@ export default function AdminCustomers() {
                   {formatIsoDate(selected.createdAt)}
                 </p>
               </div>
+            </div>
+
+            <div className="border border-slate-200 rounded-md p-4 space-y-2 bg-white">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-bold text-slate-900">Account Ownership &amp; Co-Holder</p>
+                <span
+                  className={`inline-flex items-center px-2 py-0.5 rounded-[4px] border text-[10px] font-semibold uppercase tracking-wider ${
+                    selected.accountType === "joint"
+                      ? "border-[#1B4962] bg-[#1B4962] text-white"
+                      : "border-slate-200 bg-slate-50 text-slate-700"
+                  }`}
+                >
+                  {selected.accountType === "joint" ? "Joint Account" : "Individual Account"}
+                </span>
+              </div>
+              {selected.accountType === "joint" ? (
+                <div className="grid sm:grid-cols-3 gap-3 pt-1">
+                  <div>
+                    <p className="text-slate-500">Co-Holder Full Name</p>
+                    <p className="font-semibold text-slate-900 mt-0.5">
+                      {selected.jointHolderName || "Not recorded"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-slate-500">Co-Holder Email</p>
+                    <p className="font-mono text-slate-900 mt-0.5 break-all">
+                      {selected.jointHolderEmail || "Not recorded"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-slate-500">Joint Activated</p>
+                    <p className="font-mono text-slate-900 mt-0.5">
+                      {selected.jointActivatedAt ? formatIsoDate(selected.jointActivatedAt) : "Active"}
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-slate-500">
+                  Registered under sole primary holder ownership without a joint co-holder.
+                </p>
+              )}
             </div>
 
             <div className="border border-slate-200 rounded-md p-4 space-y-3">

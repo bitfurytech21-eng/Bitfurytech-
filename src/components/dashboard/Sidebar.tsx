@@ -22,6 +22,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
+import { useDashboardTheme } from "../../context/DashboardThemeContext";
 import { formatUsd } from "../../trading/tradingPage";
 
 export interface DashboardNavItem {
@@ -66,7 +67,6 @@ function isRouteActive(pathname: string, item: DashboardNavItem): boolean {
 
 function SidebarContent({
   walletBalance,
-  totalDeposit,
   isAdmin,
   onNavigate,
   onSignOut,
@@ -74,7 +74,6 @@ function SidebarContent({
   onCloseMobile,
 }: {
   walletBalance: number;
-  totalDeposit: number;
   isAdmin: boolean;
   onNavigate?: () => void;
   onSignOut: () => void;
@@ -82,15 +81,24 @@ function SidebarContent({
   onCloseMobile?: () => void;
 }) {
   const { pathname } = useLocation();
+  const { isNavyTheme } = useDashboardTheme();
 
   return (
-    <div className="flex flex-col justify-between h-full bg-[#1B4962] text-slate-100">
+    <div
+      className={`flex flex-col justify-between h-full text-slate-100 transition-colors duration-200 ${
+        isNavyTheme ? "bg-[#0F263B]" : "bg-[#1B4962]"
+      }`}
+    >
       <div>
-        <div className="h-16 px-5 flex items-center justify-between border-b border-white/15 bg-[#1F3649]">
+        <div
+          className={`h-16 px-5 flex items-center justify-between border-b border-white/15 ${
+            isNavyTheme ? "bg-[#0B1E30]" : "bg-[#1F3649]"
+          }`}
+        >
           <Link
             to="/dashboard"
             onClick={onNavigate}
-            className="inline-flex items-center rounded-md bg-white px-2 py-1 whitespace-nowrap shrink-0"
+            className="bf-logo-pill inline-flex items-center rounded-md bg-white px-2 py-1 whitespace-nowrap shrink-0"
           >
             <img
               src="/images/brand/bitfurylogo.png"
@@ -113,7 +121,11 @@ function SidebarContent({
         <Link
           to="/wallet"
           onClick={onNavigate}
-          className="block px-5 py-4 border-b border-white/15 bg-[#14374B] hover:bg-[#112E3E] transition-colors"
+          className={`block px-5 py-4 border-b border-white/15 transition-colors ${
+            isNavyTheme
+              ? "bg-[#132F48] hover:bg-[#173957]"
+              : "bg-[#14374B] hover:bg-[#112E3E]"
+          }`}
         >
           <div className="flex items-center justify-between text-xs text-slate-300">
             <span>Custody Wallet</span>
@@ -146,16 +158,18 @@ function SidebarContent({
               </Link>
             );
           })}
-          {totalDeposit >= 5000 && (
-            <Link
-              to="/dashboard/offers"
-              onClick={onNavigate}
-              className={`flex items-center gap-3 px-3.5 py-2.5 rounded-[5px] text-sm transition-colors whitespace-nowrap ${pathname === "/dashboard/offers" ? "bg-[#E94D65] text-white font-semibold" : "text-slate-100 hover:bg-white/10 hover:text-white font-medium"}`}
-            >
-              <Award className="w-5 h-5 shrink-0" strokeWidth={2} />
-              <span className="truncate">Exclusive Offers</span>
-            </Link>
-          )}
+          <Link
+            to="/dashboard/offers"
+            onClick={onNavigate}
+            className={`flex items-center gap-3 px-3.5 py-2.5 rounded-[5px] text-sm transition-colors whitespace-nowrap ${
+              pathname === "/dashboard/offers"
+                ? "bg-[#E94D65] text-white font-semibold"
+                : "text-slate-100 hover:bg-white/10 hover:text-white font-medium"
+            }`}
+          >
+            <Award className="w-5 h-5 shrink-0" strokeWidth={2} />
+            <span className="truncate">Exclusive Offers</span>
+          </Link>
         </nav>
       </div>
 
@@ -193,12 +207,13 @@ function SidebarContent({
 
 export default function Sidebar({
   walletBalance,
-  totalDeposit,
   isAdmin,
   mobileOpen,
   onCloseMobile,
   onSignOut,
 }: SidebarProps) {
+  const { isNavyTheme } = useDashboardTheme();
+
   useEffect(() => {
     if (!mobileOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -210,11 +225,16 @@ export default function Sidebar({
 
   return (
     <>
-      <aside className="hidden lg:block w-64 shrink-0 border-r border-[#14374B] bg-[#1B4962]">
+      <aside
+        className={`hidden lg:block w-64 shrink-0 border-r transition-colors duration-200 ${
+          isNavyTheme
+            ? "border-[#1E3F5C] bg-[#0F263B]"
+            : "border-[#14374B] bg-[#1B4962]"
+        }`}
+      >
         <div className="sticky top-0 h-screen overflow-y-auto">
           <SidebarContent
             walletBalance={walletBalance}
-            totalDeposit={totalDeposit}
             isAdmin={isAdmin}
             onSignOut={onSignOut}
           />
@@ -236,7 +256,6 @@ export default function Sidebar({
           <aside className="relative w-[85%] max-w-[18rem] h-full overflow-y-auto z-10 shadow-xl">
             <SidebarContent
               walletBalance={walletBalance}
-              totalDeposit={totalDeposit}
               isAdmin={isAdmin}
               onNavigate={onCloseMobile}
               onSignOut={() => {

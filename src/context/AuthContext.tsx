@@ -35,6 +35,12 @@ export interface AuthActionResult {
 }
 export interface AdminVerifyResult { ok: boolean; status: number; error?: string; }
 
+export interface AccountOwnershipRegistrationInput {
+  accountType: "individual" | "joint";
+  jointHolderName?: string;
+  jointHolderEmail?: string;
+}
+
 export interface AuthContextValue {
   user: AuthUser | null;
   profile: UserAccount | null;
@@ -51,7 +57,14 @@ export interface AuthContextValue {
   verifyAdminSession: () => Promise<AdminVerifyResult>;
   resendVerificationEmail: (email?: string) => Promise<void>;
   signInWithEmail: (identifier: string, password: string, rememberMe: boolean) => Promise<AuthActionResult>;
-  registerWithEmail: (fullName: string, email: string, password: string, username: string, referralCode?: string) => Promise<AuthActionResult>;
+  registerWithEmail: (
+    fullName: string,
+    email: string,
+    password: string,
+    username: string,
+    referralCode?: string,
+    ownership?: AccountOwnershipRegistrationInput
+  ) => Promise<AuthActionResult>;
   updateAccountPassword: (newPassword: string, currentPassword?: string) => Promise<{ ok: boolean; error?: string }>;
   sendPasswordReset: (email: string) => Promise<{ ok: boolean; error?: string }>;
   signInWithGoogle: () => Promise<AuthActionResult>;
@@ -129,6 +142,7 @@ function asCompatUser(session: BackendSessionProfile | null): AuthUser | null {
 }
 
 const PENDING_REFERRAL_KEY = "bf_pending_referral";
+const PENDING_JOINT_ACCOUNT_KEY = "bf_pending_joint_account";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [backendSession, setBackendSession] = useState<BackendSessionProfile | null>(null);
@@ -208,6 +222,50 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           window.sessionStorage.removeItem(PENDING_REFERRAL_KEY);
         })
         .catch(() => undefined);
+    }
+
+    const pendingJointRaw =
+      typeof window !== "undefined"
+        ? window.sessionStorage.getItem(PENDING_JOINT_ACCOUNT_KEY)
+        : null;
+    if (pendingJointRaw) {
+      try {
+        const parsed = JSON.parse(pendingJointRaw) as {
+          accountType?: string;
+          jointHolderName?: string;
+          jointHolderEmail?: string;
+        };
+        if (
+          parsed.accountType === "joint" &&
+          parsed.jointHolderName?.trim() &&
+          parsed.jointHolderEmail?.trim()
+        ) {
+          void fetch("/api/profile", {
+            method: "PATCH",
+            credentials: "include",
+            headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" },
+            body: JSON.stringify({
+              accountType: "joint",
+              jointHolderName: parsed.jointHolderName.trim(),
+              jointHolderEmail: parsed.jointHolderEmail.trim().toLowerCase(),
+              ownershipSource: "registration",
+            }),
+          })
+            .then((res) => {
+              if (res.ok || (res.status >= 400 && res.status < 500)) {
+                window.sessionStorage.removeItem(PENDING_JOINT_ACCOUNT_KEY);
+              }
+              if (res.ok) {
+                window.dispatchEvent(new CustomEvent("bitfury:profile-updated"));
+              }
+            })
+            .catch(() => undefined);
+        } else {
+          window.sessionStorage.removeItem(PENDING_JOINT_ACCOUNT_KEY);
+        }
+      } catch {
+        window.sessionStorage.removeItem(PENDING_JOINT_ACCOUNT_KEY);
+      }
     }
 
     const onProfileUpdated = () => {
@@ -340,7 +398,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [syncSession]);
 
   const registerWithEmail = useCallback(async (
-    fullName: string, email: string, password: string, username: string, referralCode?: string
+    fullName: string,
+    email: string,
+    password: string,
+    username: string,
+    referralCode?: string,
+    ownership?: AccountOwnershipRegistrationInput
   ): Promise<AuthActionResult> => {
     setAuthBusy(true);
     setAuthError(null);
@@ -359,13 +422,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (cleanRef && typeof window !== "undefined") {
         window.sessionStorage.setItem(PENDING_REFERRAL_KEY, cleanRef);
       }
-      const result = await betterAuthClient.signUp.email({
-        name: fullName.trim(),
-        email: email.trim().toLowerCase(),
-        password,
-        username: check.normalized,
-      } as Parameters<typeof betterAuthClient.signUp.email>[0]);
-      if (result.error) throw new Error(result.error.message || "Registration failed.");
+      const response = await fetch("/api/auth/register-investor", {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Requested-With": "XMLHttpRequest",
+        },
+        body: JSON.stringify({
+          fullName: fullName.trim(),
+          email: email.trim().toLowerCase(),
+          password,
+          username: check.normalized,
+          accountType: ownership?.accountType === "joint" ? "joint" : "individual",
+          jointHolderName: ownership?.jointHolderName?.trim() || "",
+          jointHolderEmail: ownership?.jointHolderEmail?.trim().toLowerCase() || "",
+        }),
+      });
+      const body = (await response.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+      };
+      if (!response.ok || !body.ok) {
+        throw new Error(body.error || "Registration failed.");
+      }
       setPendingVerificationEmail(email.trim().toLowerCase());
       const session = await syncSession();
       return { ok: true, session: session ?? undefined, needsVerification: !session?.emailVerified };

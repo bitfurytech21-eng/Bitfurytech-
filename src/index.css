@@ -405,3 +405,205 @@
     will-change: auto;
   }
 }
+
+/* Dashboard & Admin Navy Dark Blue Theme (.bf-dashboard-navy) */
+.bf-dashboard-navy {
+  --bf-bg: #0B1D2E;
+  --bf-surface: #132B40;
+  --bf-surface-muted: #0E2234;
+  --bf-border: rgba(148, 184, 212, 0.22);
+  --bf-border-strong: rgba(148, 184, 212, 0.34);
+  --bf-text: #F3F7FB;
+  --bf-text-secondary: #CBD8E6;
+  --bf-text-muted: #96AEC4;
+  --bf-shadow-card: 0 4px 14px rgba(3, 10, 18, 0.34);
+  --bf-shadow-elevated: 0 14px 34px rgba(2, 8, 16, 0.55);
+  color: #F3F7FB;
+}
+
+.bf-dashboard-navy .bf-logo-pill {
+  background-color: #FFFFFF !important;
+  color: #1B4962 !important;
+}
+
+.bf-dashboard-navy .bf-logo-pill * {
+  color: #1B4962 !important;
+}
+
+.bf-dashboard-navy .financial-amount {
+  color: #F4F8FC;
+}
+
+/* Elevated surfaces: cards, modals, popovers, dropdown menus, white tabs/buttons */
+.bf-dashboard-navy .bg-white:not(.bf-logo-pill) {
+  background-color: #132B40;
+}
+
+.bf-dashboard-navy button.bg-white,
+.bf-dashboard-navy a.bg-white:not(.bf-logo-pill) {
+  background-color: #16334D;
+  color: #E2EEF8;
+}
+
+.bf-dashboard-navy button.bg-white:hover,
+.bf-dashboard-navy a.bg-white:not(.bf-logo-pill):hover,
+.bf-dashboard-navy .hover\:bg-\[\#EDF3F7\]:hover,
+.bf-dashboard-navy .hover\:bg-\[\#F6F8FA\]:hover,
+.bf-dashboard-navy .hover\:bg-slate-50:hover,
+.bf-dashboard-navy .hover\:bg-slate-100:hover {
+  background-color: #1C3E5C;
+}
+
+/* Inset panels, table headers, subtle row stripes */
+.bf-dashboard-navy .bg-\[\#F6F8FA\],
+.bf-dashboard-navy .bg-\[\#EDF3F7\],
+.bf-dashboard-navy .bg-\[\#EAF4FC\],
+.bf-dashboard-navy .bg-slate-50,
+.bf-dashboard-navy .bg-slate-50\/70,
+.bf-dashboard-navy .bg-slate-100,
+.bf-dashboard-navy .bg-slate-100\/70,
+.bf-dashboard-navy .bg-gray-50,
+.bf-dashboard-navy .bg-gray-100 {
+  background-color: #0E2234;
+}
+
+.bf-dashboard-navy .bg-slate-200,
+.bf-dashboard-navy .bg-slate-200\/75 {
+  background-color: #1A3A57;
+}
+
+/* Borders & Dividers */
+.bf-dashboard-navy .border-\[\#DCE4EC\],
+.bf-dashboard-navy .border-\[\#CBD6E2\],
+.bf-dashboard-navy .border-\[\#EDF2F7\],
+.bf-dashboard-navy .border-slate-100,
+.bf-dashboard-navy .border-slate-200,
+.bf-dashboard-navy .border-slate-300,
+.bf-dashboard-navy .border-gray-200,
+.bf-dashboard-navy .border-\[\#1B4962\]\/30 {
+  border-color: rgba(148, 184, 212, 0.24);
+}
+
+.bf-dashboard-navy .divide-\[\#EDF2F7\] > :not(:first-child),
+.bf-dashboard-navy .divide-slate-100 > :not(:first-child),
+.bf-dashboard-navy .divide-slate-200 > :not(:first-child) {
+  border-color: rgba(148, 184, 212, 0.18);
+}
+
+/* Typography Hierarchy */
+.bf-dashboard-navy .text-\[\#102030\],
+.bf-dashboard-navy .text-slate-900,
+.bf-dashboard-navy .text-slate-800,
+.bf-dashboard-navy .text-gray-900,
+.bf-dashboard-navy .text-gray-800 {
+  color: #F3F7FB;
+}
+
+.bf-dashboard-navy .text-\[\#3B4C5E\],
+.bf-dashboard-navy .text-slate-700,
+.bf-dashboard-navy .text-slate-600,
+.bf-dashboard-navy .text-gray-700,
+.bf-dashboard-navy .text-gray-600 {
+  color: #CBD8E6;
+}
+
+.bf-dashboard-navy .text-\[\#4A5B6C\],
+.bf-dashboard-navy .text-\[\#5A6B7C\],
+.bf-dashboard-navy .text-slate-500,
+.bf-dashboard-navy .text-slate-400,
+.bf-dashboard-navy .text-gray-500,
+.bf-dashboard-navy .text-gray-400 {
+  color: #96AEC4;
+}
+
+.bf-dashboard-navy .text-\[\#1B4962\] {
+  color: #7EC4EA;
+}
+
+.bf-dashboard-navy .hover\:text-\[\#102030\]:hover {
+  color: #FFFFFF;
+}
+
+/* Form Controls */
+.bf-dashboard-navy input:not([type="checkbox"]):not([type="radio"]),
+.bf-dashboard-navy select,
+.bf-dashboard-navy textarea {
+  background-color: #0B1D2E;
+  color: #F3F7FB;
+  border-color: rgba(148, 184, 212, 0.34);
+}
+
+.bf-dashboard-navy input:not([type="checkbox"]):not([type="radio"])::placeholder,
+.bf-dashboard-navy textarea::placeholder {
+  color: #7D99B3;
+}
+
+.bf-dashboard-navy input:disabled,
+.bf-dashboard-navy select:disabled,
+.bf-dashboard-navy textarea:disabled {
+  background-color: #102539;
+  color: #8EA7BE;
+}
+
+.bf-dashboard-navy select option {
+  background-color: #0F263B;
+  color: #F3F7FB;
+}
+
+/* Semantic Status Fills & Text */
+.bf-dashboard-navy .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+.bf-dashboard-navy .border-emerald-200,
+.bf-dashboard-navy .border-emerald-300 {
+  border-color: rgba(52, 211, 153, 0.34);
+}
+.bf-dashboard-navy .text-emerald-900,
+.bf-dashboard-navy .text-emerald-800,
+.bf-dashboard-navy .text-emerald-700 {
+  color: #6EE7B7;
+}
+
+.bf-dashboard-navy .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.14);
+}
+.bf-dashboard-navy .border-amber-200,
+.bf-dashboard-navy .border-amber-300 {
+  border-color: rgba(251, 191, 36, 0.34);
+}
+.bf-dashboard-navy .text-amber-900,
+.bf-dashboard-navy .text-amber-800,
+.bf-dashboard-navy .text-amber-700 {
+  color: #FCD34D;
+}
+
+.bf-dashboard-navy .bg-\[\#FDF1F3\],
+.bf-dashboard-navy .bg-rose-50 {
+  background-color: rgba(233, 77, 101, 0.16);
+}
+.bf-dashboard-navy .border-\[\#E94D65\]\/40,
+.bf-dashboard-navy .border-rose-200 {
+  border-color: rgba(233, 77, 101, 0.42);
+}
+.bf-dashboard-navy .text-\[\#9F1239\],
+.bf-dashboard-navy .text-\[\#BE123C\],
+.bf-dashboard-navy .text-rose-700 {
+  color: #FDA4AF;
+}
+
+.bf-dashboard-navy .bg-sky-50,
+.bf-dashboard-navy .bg-blue-50 {
+  background-color: rgba(56, 189, 248, 0.14);
+}
+.bf-dashboard-navy .border-sky-200,
+.bf-dashboard-navy .border-blue-200 {
+  border-color: rgba(56, 189, 248, 0.34);
+}
+.bf-dashboard-navy .text-sky-900,
+.bf-dashboard-navy .text-sky-800,
+.bf-dashboard-navy .text-sky-700,
+.bf-dashboard-navy .text-blue-900,
+.bf-dashboard-navy .text-blue-700 {
+  color: #7DD3FC;
+}
+

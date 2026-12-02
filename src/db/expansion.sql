@@ -133,3 +133,47 @@ DROP TRIGGER IF EXISTS bitfurytech_user_provision_after_insert ON "user";
 CREATE TRIGGER bitfurytech_user_provision_after_insert
 AFTER INSERT ON "user"
 FOR EACH ROW EXECUTE FUNCTION bitfurytech_provision_user();
+
+ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS offer_access_digit text;
+CREATE UNIQUE INDEX IF NOT EXISTS user_profiles_offer_access_digit_idx
+  ON user_profiles (upper(offer_access_digit))
+  WHERE offer_access_digit IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS offer_applications (
+  id text PRIMARY KEY,
+  user_id text NOT NULL REFERENCES "user"(id) ON DELETE RESTRICT,
+  user_email text NOT NULL,
+  customer_name text NOT NULL,
+  slot text NOT NULL CHECK (slot IN ('slot_a', 'slot_b', 'slot_3')),
+  option_key text NOT NULL CHECK (option_key IN ('beginners_30', 'batch_a', 'batch_b', 'batch_c', 'automobile', 'home', 'cash_conversion')),
+  status text NOT NULL DEFAULT 'Pending Review' CHECK (status IN ('Pending Review', 'Approved', 'Credited', 'Disbursed', 'Rejected')),
+  access_digit text,
+  reward_usd numeric(20, 2) NOT NULL DEFAULT 0 CHECK (reward_usd >= 0),
+  destination text NOT NULL DEFAULT '',
+  partner_count integer NOT NULL DEFAULT 0 CHECK (partner_count >= 0),
+  asset_selection text NOT NULL DEFAULT '',
+  property_address text NOT NULL DEFAULT '',
+  override_used boolean NOT NULL DEFAULT false,
+  override_reason text NOT NULL DEFAULT '',
+  admin_note text NOT NULL DEFAULT '',
+  eligibility_snapshot jsonb NOT NULL DEFAULT '{}'::jsonb,
+  ledger_transaction_id text REFERENCES transactions(id),
+  ledger_reference text,
+  created_by text REFERENCES "user"(id),
+  resolved_by text REFERENCES "user"(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  resolved_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS offer_applications_user_created_idx ON offer_applications(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS offer_applications_slot_status_idx ON offer_applications(slot, status, created_at DESC);
+
+ALTER TABLE user_profiles
+  ADD COLUMN IF NOT EXISTS account_type text NOT NULL DEFAULT 'individual' CHECK (account_type IN ('individual', 'joint'));
+ALTER TABLE user_profiles
+  ADD COLUMN IF NOT EXISTS joint_holder_name text NOT NULL DEFAULT '';
+ALTER TABLE user_profiles
+  ADD COLUMN IF NOT EXISTS joint_holder_email text NOT NULL DEFAULT '';
+ALTER TABLE user_profiles
+  ADD COLUMN IF NOT EXISTS joint_activated_at timestamptz;
+CREATE INDEX IF NOT EXISTS user_profiles_account_type_idx ON user_profiles(account_type);

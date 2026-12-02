@@ -46,6 +46,15 @@ import {
   buildInvestmentAgreementDocument,
   buildTransactionDocument,
 } from "../services/institutionalDocuments.ts";
+import {
+  createAdminOfferApplication,
+  evaluateAdminCustomerOffers,
+  issueCustomerOfferAccessDigit,
+  listAdminOffersDashboard,
+  resolveAdminOfferApplication,
+} from "../services/offerService.ts";
+import type { OfferOption, OfferSlot } from "../lib/offerLogic.ts";
+import { ensureAccountOwnershipSchema } from "../services/accountOwnershipService.ts";
 
 
 type Row = Record<string, unknown>;
@@ -102,6 +111,7 @@ export function createBetterAuthAdminRouter(): Router {
       return;
     }
     try {
+      await ensureAccountOwnershipSchema();
       const result = await queryDatabase<Row>(
         `SELECT u.id AS uid,
                 u.username,
@@ -113,6 +123,10 @@ export function createBetterAuthAdminRouter(): Router {
                 COALESCE(p.kyc_status,'not_submitted') AS "kycStatus",
                 COALESCE(w.available_balance,0) AS "walletBalance",
                 COALESCE(p.account_status,'Active') AS "accountStatus",
+                COALESCE(p.account_type,'individual') AS "accountType",
+                COALESCE(p.joint_holder_name,'') AS "jointHolderName",
+                COALESCE(p.joint_holder_email,'') AS "jointHolderEmail",
+                p.joint_activated_at AS "jointActivatedAt",
                 u."createdAt" AS "createdAt",
                 COALESCE(inv.count,0)::int AS "investmentsCount",
                 COALESCE(tx.count,0)::int AS "transactionsCount",
@@ -145,6 +159,10 @@ export function createBetterAuthAdminRouter(): Router {
       res.json({
         customers: result.rows.map((row) => ({
           ...row,
+          accountType: row.accountType === "joint" ? "joint" : "individual",
+          jointHolderName: typeof row.jointHolderName === "string" ? row.jointHolderName : "",
+          jointHolderEmail: typeof row.jointHolderEmail === "string" ? row.jointHolderEmail : "",
+          jointActivatedAt: row.jointActivatedAt ? new Date(String(row.jointActivatedAt)).toISOString() : null,
           walletBalance: number(row.walletBalance, 0),
           totalDeposit: number(row.totalDeposit, 0),
           totalProfit: number(row.totalProfit, 0),
@@ -2263,6 +2281,140 @@ export function createBetterAuthAdminRouter(): Router {
     } catch (error) {
       console.error("Neon email outbox query failed:", error);
       res.status(502).json({ error: "Unable to load email outbox." });
+    }
+  });
+
+  router.get("/offers", async (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    try {
+      const payload = await listAdminOffersDashboard();
+      res.json(payload);
+    } catch (error) {
+      console.error("Admin offers dashboard load failed:", error);
+      const code = Number((error as { statusCode?: number }).statusCode) || 502;
+      res.status(code).json({
+        error: error instanceof Error ? error.message : "Unable to load offer portal dashboard.",
+      });
+    }
+  });
+
+  router.get("/offers/evaluate/:uid", async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    const uid = typeof req.params.uid === "string" ? req.params.uid.trim() : "";
+    if (!uid) {
+      res.status(400).json({ error: "A valid customer ID is required." });
+      return;
+    }
+    try {
+      const result = await evaluateAdminCustomerOffers(uid);
+      if (!result) {
+        res.status(404).json({ error: "Customer account not found or restricted." });
+        return;
+      }
+      res.json(result);
+    } catch (error) {
+      console.error("Admin customer offer evaluation failed:", error);
+      const code = Number((error as { statusCode?: number }).statusCode) || 502;
+      res.status(code).json({
+        error: error instanceof Error ? error.message : "Unable to evaluate customer eligibility.",
+      });
+    }
+  });
+
+  router.post("/offers/customers/:uid/access-digit", async (req: BetterAuthRequest, res) => {
+    const uid = typeof req.params.uid === "string" ? req.params.uid.trim() : "";
+    if (!uid) {
+      res.status(400).json({ error: "A valid customer ID is required." });
+      return;
+    }
+    try {
+      const actorId = auditActor(req);
+      const actorEmail = req.betterAuthSession?.user.email ?? "admin";
+      const result = await issueCustomerOfferAccessDigit(uid, actorId, actorEmail);
+      res.status(201).json({ ok: true, ...result });
+    } catch (error) {
+      console.error("Admin offer access digit issuance failed:", error);
+      const code = Number((error as { statusCode?: number }).statusCode) || 502;
+      res.status(code).json({
+        error: error instanceof Error ? error.message : "Unable to issue access digit.",
+      });
+    }
+  });
+
+  router.post("/offers", async (req: BetterAuthRequest, res) => {
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const userId = typeof body.userId === "string" ? body.userId.trim() : "";
+    const slot = typeof body.slot === "string" ? (body.slot.trim() as OfferSlot) : ("" as OfferSlot);
+    const optionKey =
+      typeof body.optionKey === "string" ? (body.optionKey.trim() as OfferOption) : ("" as OfferOption);
+    if (!userId || !slot || !optionKey) {
+      res.status(400).json({ error: "Customer, offer slot, and option selection are required." });
+      return;
+    }
+    try {
+      const actorId = auditActor(req);
+      const actorEmail = req.betterAuthSession?.user.email ?? "admin";
+      const application = await createAdminOfferApplication(
+        {
+          userId,
+          slot,
+          optionKey,
+          rewardUsd: body.rewardUsd !== undefined ? Number(body.rewardUsd) : undefined,
+          destination: typeof body.destination === "string" ? body.destination : undefined,
+          partnerCount: body.partnerCount !== undefined ? Number(body.partnerCount) : undefined,
+          assetSelection: typeof body.assetSelection === "string" ? body.assetSelection : undefined,
+          propertyAddress: typeof body.propertyAddress === "string" ? body.propertyAddress : undefined,
+          overrideUsed: body.overrideUsed === true,
+          overrideReason: typeof body.overrideReason === "string" ? body.overrideReason : undefined,
+          adminNote: typeof body.adminNote === "string" ? body.adminNote : undefined,
+          issueAccessDigit: body.issueAccessDigit === true,
+        },
+        actorId,
+        actorEmail
+      );
+      res.status(201).json({ ok: true, application });
+    } catch (error) {
+      console.error("Admin create offer application failed:", error);
+      const code = Number((error as { statusCode?: number }).statusCode) || 502;
+      res.status(code).json({
+        error: error instanceof Error ? error.message : "Unable to create offer application.",
+      });
+    }
+  });
+
+  router.post("/offers/:id/resolve", async (req: BetterAuthRequest, res) => {
+    const id = typeof req.params.id === "string" ? req.params.id.trim() : "";
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const action = typeof body.action === "string" ? body.action.trim() : "";
+    if (
+      !id ||
+      !["approve_credit", "approve_award", "mark_disbursed", "reject"].includes(action)
+    ) {
+      res.status(400).json({ error: "A valid offer application ID and decision action are required." });
+      return;
+    }
+    try {
+      const actorId = auditActor(req);
+      const actorEmail = req.betterAuthSession?.user.email ?? "admin";
+      const application = await resolveAdminOfferApplication(
+        id,
+        {
+          action: action as "approve_credit" | "approve_award" | "mark_disbursed" | "reject",
+          rewardUsd: body.rewardUsd !== undefined ? Number(body.rewardUsd) : undefined,
+          note: typeof body.note === "string" ? body.note : undefined,
+          overrideUsed: body.overrideUsed === true,
+          overrideReason: typeof body.overrideReason === "string" ? body.overrideReason : undefined,
+        },
+        actorId,
+        actorEmail
+      );
+      res.json({ ok: true, application });
+    } catch (error) {
+      console.error("Admin resolve offer application failed:", error);
+      const code = Number((error as { statusCode?: number }).statusCode) || 502;
+      res.status(code).json({
+        error: error instanceof Error ? error.message : "Unable to resolve offer application.",
+      });
     }
   });
 

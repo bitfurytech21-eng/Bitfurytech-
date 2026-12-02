@@ -10,6 +10,7 @@ import {
   RefreshCw,
   ShieldCheck,
   User,
+  Users,
 } from "lucide-react";
 import AuthLayout from "../../layouts/AuthLayout";
 import { useAuth } from "../../hooks/useAuth";
@@ -47,6 +48,9 @@ export default function Register() {
     message?: string;
   }>({ checking: false, available: null });
   const [email, setEmail] = useState("");
+  const [accountType, setAccountType] = useState<"individual" | "joint">("individual");
+  const [jointHolderName, setJointHolderName] = useState("");
+  const [jointHolderEmail, setJointHolderEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -136,6 +140,28 @@ export default function Register() {
       setLocalError("Enter a valid email address.");
       return;
     }
+    const trimmedJointName = jointHolderName.trim();
+    const trimmedJointEmail = jointHolderEmail.trim().toLowerCase();
+
+    if (accountType === "joint") {
+      if (trimmedJointName.length < 2 || trimmedJointName.length > 120) {
+        setLocalError("Enter your co-holder's full name (2 to 120 characters).");
+        return;
+      }
+      if (
+        trimmedJointEmail.length < 3 ||
+        trimmedJointEmail.length > 200 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedJointEmail)
+      ) {
+        setLocalError("Enter a valid co-holder email address.");
+        return;
+      }
+      if (trimmedJointEmail === trimmedEmail.toLowerCase()) {
+        setLocalError("Co-holder email must be different from your primary email address.");
+        return;
+      }
+    }
+
     if (password.length < 8) {
       setLocalError("Password must be at least 8 characters long.");
       return;
@@ -161,7 +187,12 @@ export default function Register() {
       trimmedEmail,
       password,
       usernameCheck.normalized,
-      referralCode.trim().toUpperCase() || undefined
+      referralCode.trim().toUpperCase() || undefined,
+      {
+        accountType,
+        jointHolderName: accountType === "joint" ? trimmedJointName : undefined,
+        jointHolderEmail: accountType === "joint" ? trimmedJointEmail : undefined,
+      }
     );
     if (!result.ok) {
       refreshChallenge();
@@ -178,6 +209,34 @@ export default function Register() {
   const handleGoogleRegister = async () => {
     setLocalError(null);
     clearAuthError();
+    if (accountType === "joint") {
+      const trimmedJointName = jointHolderName.trim();
+      const trimmedJointEmail = jointHolderEmail.trim().toLowerCase();
+      if (trimmedJointName.length < 2 || trimmedJointName.length > 120) {
+        setLocalError("Enter your co-holder's full name before continuing with a Joint Account.");
+        return;
+      }
+      if (
+        trimmedJointEmail.length < 3 ||
+        trimmedJointEmail.length > 200 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedJointEmail)
+      ) {
+        setLocalError("Enter a valid co-holder email address before continuing with a Joint Account.");
+        return;
+      }
+      if (typeof window !== "undefined") {
+        window.sessionStorage.setItem(
+          "bf_pending_joint_account",
+          JSON.stringify({
+            accountType: "joint",
+            jointHolderName: trimmedJointName,
+            jointHolderEmail: trimmedJointEmail,
+          })
+        );
+      }
+    } else if (typeof window !== "undefined") {
+      window.sessionStorage.removeItem("bf_pending_joint_account");
+    }
     const cleanRef = referralCode.trim().toUpperCase();
     if (cleanRef && typeof window !== "undefined") {
       window.sessionStorage.setItem("bf_pending_referral", cleanRef);
@@ -410,6 +469,95 @@ export default function Register() {
                     className="w-full rounded-[5px] border border-[#CBD6E2] bg-white pl-9 pr-3 py-2.5 text-sm text-[#102030] placeholder:text-[#7A8B9C] focus:border-[#1B4962] focus:outline-none"
                   />
                 </div>
+              </div>
+
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="block text-xs font-semibold text-[#102030]">
+                    Account Ownership Type
+                  </span>
+                  <span className="text-[11px] text-[#5A6B7C]">
+                    Editable anytime in Settings
+                  </span>
+                </div>
+                <div
+                  role="group"
+                  aria-label="Account ownership type"
+                  className="grid grid-cols-2 gap-2"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={accountType === "individual"}
+                    onClick={() => setAccountType("individual")}
+                    className={`flex items-center justify-center gap-2 rounded-[5px] border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                      accountType === "individual"
+                        ? "border-[#1B4962] bg-[#1B4962] text-white"
+                        : "border-[#CBD6E2] bg-white text-[#102030] hover:border-[#1B4962]"
+                    }`}
+                  >
+                    <User className="w-3.5 h-3.5" />
+                    <span>Individual Account</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={accountType === "joint"}
+                    onClick={() => setAccountType("joint")}
+                    className={`flex items-center justify-center gap-2 rounded-[5px] border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                      accountType === "joint"
+                        ? "border-[#1B4962] bg-[#1B4962] text-white"
+                        : "border-[#CBD6E2] bg-white text-[#102030] hover:border-[#1B4962]"
+                    }`}
+                  >
+                    <Users className="w-3.5 h-3.5" />
+                    <span>Joint Account</span>
+                  </button>
+                </div>
+
+                {accountType === "joint" && (
+                  <div className="rounded-[5px] bg-[#F6F8FA] border border-[#DCE4EC] p-3.5 space-y-3">
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <label
+                          htmlFor="reg-joint-name"
+                          className="block text-xs font-semibold text-[#102030]"
+                        >
+                          Co-Holder Full Name
+                        </label>
+                        <input
+                          id="reg-joint-name"
+                          type="text"
+                          maxLength={120}
+                          required={accountType === "joint"}
+                          value={jointHolderName}
+                          onChange={(e) => setJointHolderName(e.target.value)}
+                          placeholder="Co-holder legal name"
+                          className="w-full rounded-[5px] border border-[#CBD6E2] bg-white px-3 py-2 text-xs text-[#102030] placeholder:text-[#7A8B9C] focus:border-[#1B4962] focus:outline-none"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label
+                          htmlFor="reg-joint-email"
+                          className="block text-xs font-semibold text-[#102030]"
+                        >
+                          Co-Holder Email
+                        </label>
+                        <input
+                          id="reg-joint-email"
+                          type="email"
+                          maxLength={200}
+                          required={accountType === "joint"}
+                          value={jointHolderEmail}
+                          onChange={(e) => setJointHolderEmail(e.target.value)}
+                          placeholder="coholder@domain.com"
+                          className="w-full rounded-[5px] border border-[#CBD6E2] bg-white px-3 py-2 text-xs text-[#102030] placeholder:text-[#7A8B9C] focus:border-[#1B4962] focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                    <p className="text-[11px] text-[#4A5B6C] leading-relaxed">
+                      Joint Account ownership activates immediately and dispatches an email notice to your primary email, co-holder, and platform administration.
+                    </p>
+                  </div>
+                )}
               </div>
 
               <div className="grid sm:grid-cols-2 gap-3.5">

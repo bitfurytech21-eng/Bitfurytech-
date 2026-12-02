@@ -342,8 +342,8 @@ export default function Home() {
 
           <div className="grid gap-5 md:grid-cols-2">
             <article className="grid overflow-hidden rounded-xl border border-[#DCE4EC] bg-white shadow-[0_5px_20px_rgba(16,47,67,0.07)] sm:grid-cols-[minmax(140px,0.85fr)_1.15fr]">
-              <div className="flex items-center justify-center bg-[#EDF3F7] p-3">
-                <img src="/assets/editorial/team.png" alt="BitfuryTech team" loading="lazy" decoding="async" className="block h-full max-h-[320px] w-full object-contain" />
+              <div className="overflow-hidden bg-[#EDF3F7]">
+                <img src="/assets/aistudio/IMG_8659_29fda2f6.jpeg" alt="Executive leadership team reviewing strategic analytics in boardroom" loading="lazy" decoding="async" className="block h-56 w-full object-cover object-center sm:h-full" />
               </div>
               <div className="flex flex-col justify-center p-6 sm:p-7">
                 <span className="mb-4 block h-1.5 w-16 bg-[#E94D65]" aria-hidden="true" />
@@ -352,8 +352,8 @@ export default function Home() {
               </div>
             </article>
             <article className="grid overflow-hidden rounded-xl border border-[#DCE4EC] bg-white shadow-[0_5px_20px_rgba(16,47,67,0.07)] sm:grid-cols-[minmax(140px,0.85fr)_1.15fr]">
-              <div className="flex items-center justify-center bg-[#EDF3F7] p-3">
-                <img src="/assets/editorial/mission.png" alt="BitfuryTech investment leadership" loading="lazy" decoding="async" className="block h-full max-h-[320px] w-full object-contain" />
+              <div className="overflow-hidden bg-[#EDF3F7]">
+                <img src="/assets/aistudio/fb1e3c93-51aa-3eb8-50f0-b572145f178e_9aebe049.jpeg" alt="BitfuryTech investment specialists collaborating around financial analytics dashboard" loading="lazy" decoding="async" className="block h-56 w-full object-cover object-top sm:h-full" />
               </div>
               <div className="flex flex-col justify-center p-6 sm:p-7">
                 <span className="mb-4 block h-1.5 w-16 bg-[#E94D65]" aria-hidden="true" />

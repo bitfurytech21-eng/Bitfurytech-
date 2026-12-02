@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { KeyRound, LogOut, Mail, Monitor, Shield, Trash2 } from "lucide-react";
+import { KeyRound, LogOut, Mail, Monitor, Moon, Shield, Sun, Trash2, User, Users } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
+import { useDashboardTheme } from "../../context/DashboardThemeContext";
 import {
   Button,
   buttonClasses,
@@ -37,6 +38,7 @@ export default function Settings() {
     sendPasswordReset,
     signOutUser,
   } = useAuth();
+  const { isNavyTheme, setTheme, toggleTheme } = useDashboardTheme();
 
   const [preferredRail, setPreferredRail] = useState(
     profile?.preferredRail || "USDT (TRC20)"
@@ -45,6 +47,32 @@ export default function Settings() {
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(
     profile?.twoFactorEnabled ?? false
   );
+  const [accountType, setAccountType] = useState<"individual" | "joint">(
+    profile?.accountType === "joint" ? "joint" : "individual"
+  );
+  const [jointHolderName, setJointHolderName] = useState(
+    profile?.jointHolderName || ""
+  );
+  const [jointHolderEmail, setJointHolderEmail] = useState(
+    profile?.jointHolderEmail || ""
+  );
+  const [activeOwnership, setActiveOwnership] = useState<{
+    accountType: "individual" | "joint";
+    jointHolderName: string;
+    jointHolderEmail: string;
+    jointActivatedAt: string | null;
+  }>({
+    accountType: profile?.accountType === "joint" ? "joint" : "individual",
+    jointHolderName: profile?.jointHolderName || "",
+    jointHolderEmail: profile?.jointHolderEmail || "",
+    jointActivatedAt: profile?.jointActivatedAt || null,
+  });
+  const [ownershipBusy, setOwnershipBusy] = useState(false);
+  const [ownershipError, setOwnershipError] = useState<string | null>(null);
+  const [ownershipFeedback, setOwnershipFeedback] = useState<{
+    tone: "success" | "info" | "warning";
+    text: string;
+  } | null>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -82,6 +110,16 @@ export default function Settings() {
       setPreferredRail(profile.preferredRail);
       setEmailAlerts(profile.emailAlerts);
       setTwoFactorEnabled(profile.twoFactorEnabled);
+      const nextType = profile.accountType === "joint" ? "joint" : "individual";
+      setAccountType(nextType);
+      setJointHolderName(profile.jointHolderName || "");
+      setJointHolderEmail(profile.jointHolderEmail || "");
+      setActiveOwnership({
+        accountType: nextType,
+        jointHolderName: profile.jointHolderName || "",
+        jointHolderEmail: profile.jointHolderEmail || "",
+        jointActivatedAt: profile.jointActivatedAt || null,
+      });
       return;
     }
     if (!user) return;
@@ -91,6 +129,10 @@ export default function Settings() {
         preferredRail?: "USDT (TRC20)" | "Bitcoin (BTC)" | "Ethereum (ETH)" | "Bank Wire";
         emailAlerts?: boolean;
         twoFactorEnabled?: boolean;
+        accountType?: "individual" | "joint";
+        jointHolderName?: string;
+        jointHolderEmail?: string;
+        jointActivatedAt?: string | null;
       };
     }>("/api/profile")
       .then((res) => {
@@ -100,12 +142,121 @@ export default function Settings() {
         if (typeof res.profile.twoFactorEnabled === "boolean") {
           setTwoFactorEnabled(res.profile.twoFactorEnabled);
         }
+        const nextType = res.profile.accountType === "joint" ? "joint" : "individual";
+        setAccountType(nextType);
+        setJointHolderName(res.profile.jointHolderName || "");
+        setJointHolderEmail(res.profile.jointHolderEmail || "");
+        setActiveOwnership({
+          accountType: nextType,
+          jointHolderName: res.profile.jointHolderName || "",
+          jointHolderEmail: res.profile.jointHolderEmail || "",
+          jointActivatedAt: res.profile.jointActivatedAt || null,
+        });
       })
       .catch(() => undefined);
     return () => {
       active = false;
     };
   }, [profile, user]);
+
+  const handleSaveOwnership = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    setOwnershipError(null);
+    setOwnershipFeedback(null);
+
+    const cleanName = jointHolderName.trim();
+    const cleanEmail = jointHolderEmail.trim().toLowerCase();
+
+    if (accountType === "joint") {
+      if (cleanName.length < 2 || cleanName.length > 120) {
+        setOwnershipError("Enter the co-holder's full name (2 to 120 characters).");
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        setOwnershipError("Enter a valid co-holder email address.");
+        return;
+      }
+      if (user.email && cleanEmail === user.email.trim().toLowerCase()) {
+        setOwnershipError("Co-holder email must be different from your primary account email.");
+        return;
+      }
+    }
+
+    setOwnershipBusy(true);
+    try {
+      const res = await sessionApiRequest<{
+        ok: boolean;
+        ownership?: {
+          accountType: "individual" | "joint";
+          jointHolderName: string;
+          jointHolderEmail: string;
+          jointActivatedAt: string | null;
+        };
+        notifications?: {
+          triggered: boolean;
+          primarySent: boolean;
+          coHolderSent: boolean;
+          adminSent: boolean;
+          mailConfigured: boolean;
+        };
+      }>("/api/profile", {
+        method: "PATCH",
+        body: JSON.stringify({
+          accountType,
+          jointHolderName: accountType === "joint" ? cleanName : "",
+          jointHolderEmail: accountType === "joint" ? cleanEmail : "",
+          ownershipSource: "dashboard_settings",
+        }),
+      });
+
+      const updated = res.ownership ?? {
+        accountType,
+        jointHolderName: accountType === "joint" ? cleanName : "",
+        jointHolderEmail: accountType === "joint" ? cleanEmail : "",
+        jointActivatedAt: accountType === "joint" ? new Date().toISOString() : null,
+      };
+      setActiveOwnership(updated);
+      setAccountType(updated.accountType);
+      setJointHolderName(updated.jointHolderName);
+      setJointHolderEmail(updated.jointHolderEmail);
+
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("bitfury:profile-updated"));
+      }
+
+      if (updated.accountType === "joint") {
+        const notice = res.notifications;
+        if (notice?.triggered) {
+          if (notice.primarySent && notice.coHolderSent && notice.adminSent) {
+            setOwnershipFeedback({
+              tone: "success",
+              text: `Joint Account activated immediately with ${updated.jointHolderName}. Confirmation emails were sent to your primary email, ${updated.jointHolderEmail}, and platform administration.`,
+            });
+          } else {
+            setOwnershipFeedback({
+              tone: notice.mailConfigured ? "warning" : "info",
+              text: `Joint Account activated immediately with ${updated.jointHolderName}. Notice events for your primary email, co-holder (${updated.jointHolderEmail}), and platform administration have been recorded in the mail outbox.`,
+            });
+          }
+        } else {
+          setOwnershipFeedback({
+            tone: "success",
+            text: `Joint Account ownership with ${updated.jointHolderName} (${updated.jointHolderEmail}) is active.`,
+          });
+        }
+      } else {
+        setOwnershipFeedback({
+          tone: "success",
+          text: "Account ownership updated immediately to Individual Account.",
+        });
+      }
+    } catch (err) {
+      setOwnershipError(err instanceof Error ? err.message : "Unable to update account ownership.");
+    } finally {
+      setOwnershipBusy(false);
+    }
+  };
 
   const handleSavePreferences = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -123,6 +274,9 @@ export default function Settings() {
         }),
       });
       setSaved(true);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("bitfury:profile-updated"));
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to update settings.");
     } finally {
@@ -231,95 +385,313 @@ export default function Settings() {
   return (
     <DashboardLayout
       title="Settings"
-      subtitle="Configure your default settlement rail, ledger email alerts, Enhanced Payout Verification Flag, password updates, and active session controls."
+      subtitle="Activate Individual or Joint Account ownership, configure your settlement rail and email alerts, and manage authentication security."
     >
       <div className="grid lg:grid-cols-12 gap-6 items-start">
-        <Card className="lg:col-span-7">
-          <CardHeader
-            title="Notification & Payout Security Preferences"
-            subtitle="Saved securely through authenticated backend profile validation"
-            action={<DashboardSymbol icon={Shield} tone="navy" size="md" />}
-          />
-          <CardBody className="space-y-5">
-            {error && (
-              <NotificationBanner
-                tone="error"
-                message={error}
-                onDismiss={() => setError(null)}
-              />
-            )}
-            {saved && (
-              <NotificationBanner
-                tone="success"
-                message="Security and notification settings updated."
-                onDismiss={() => setSaved(false)}
-              />
-            )}
+        <div className="lg:col-span-7 min-w-0 space-y-6">
+          <Card>
+            <CardHeader
+              title="Account Ownership Mode (Individual / Joint)"
+              subtitle="Switch immediately between Individual custody and Joint Account co-ownership"
+              action={<DashboardSymbol icon={Users} tone="navy" size="md" />}
+            />
+            <CardBody className="space-y-5">
+              {ownershipError && (
+                <NotificationBanner
+                  tone="error"
+                  message={ownershipError}
+                  onDismiss={() => setOwnershipError(null)}
+                />
+              )}
+              {ownershipFeedback && (
+                <NotificationBanner
+                  tone={ownershipFeedback.tone}
+                  message={ownershipFeedback.text}
+                  onDismiss={() => setOwnershipFeedback(null)}
+                />
+              )}
 
-            <form onSubmit={handleSavePreferences} className="space-y-4">
-              <FormField id="set-rail" label="Default Settlement Rail">
-                <SelectInput
-                  id="set-rail"
-                  value={preferredRail}
-                  onChange={(e) =>
-                    setPreferredRail(
-                      e.target.value as
-                        | "USDT (TRC20)"
-                        | "Bitcoin (BTC)"
-                        | "Ethereum (ETH)"
-                        | "Bank Wire"
-                    )
-                  }
+              <div className="rounded-[5px] bg-[#F6F8FA] border border-[#DCE4EC] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5A6B7C]">
+                    Active Custody Status
+                  </p>
+                  <p className="font-semibold text-[#102030] mt-0.5">
+                    {activeOwnership.accountType === "joint"
+                      ? `Joint Account · Co-Holder: ${activeOwnership.jointHolderName || "Registered"}`
+                      : "Individual Account (Sole Primary Holder)"}
+                  </p>
+                  {activeOwnership.accountType === "joint" && activeOwnership.jointHolderEmail && (
+                    <p className="font-mono text-[11px] text-[#4A5B6C] mt-0.5">
+                      {activeOwnership.jointHolderEmail}
+                      {activeOwnership.jointActivatedAt
+                        ? ` · Activated ${activeOwnership.jointActivatedAt.slice(0, 10)}`
+                        : ""}
+                    </p>
+                  )}
+                </div>
+                <span
+                  className={`inline-flex items-center px-2.5 py-1 rounded-[4px] border text-[11px] font-semibold ${
+                    activeOwnership.accountType === "joint"
+                      ? "bg-[#1B4962] text-white border-[#1B4962]"
+                      : "bg-white text-[#102030] border-[#DCE4EC]"
+                  }`}
                 >
-                  <option value="USDT (TRC20)">USDT (TRC20)</option>
-                  <option value="Bitcoin (BTC)">Bitcoin (BTC)</option>
-                  <option value="Ethereum (ETH)">Ethereum (ETH)</option>
-                  <option value="Bank Wire">Bank Wire</option>
-                </SelectInput>
-              </FormField>
+                  {activeOwnership.accountType === "joint" ? "Joint Active" : "Individual"}
+                </span>
+              </div>
 
-              <label className="flex items-center justify-between gap-4 py-2 border-b border-slate-100 cursor-pointer">
-                <div>
-                  <p className="text-xs font-semibold text-slate-800">
-                    Settlement &amp; Ledger Email Alerts
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    Receive alerts when deposits, withdrawals, or allocations settle.
-                  </p>
+              <form onSubmit={handleSaveOwnership} className="space-y-4">
+                <div className="space-y-2">
+                  <span className="block text-xs font-semibold text-[#102030]">
+                    Select Ownership Mode
+                  </span>
+                  <div
+                    role="group"
+                    aria-label="Account ownership mode"
+                    className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+                  >
+                    <button
+                      type="button"
+                      aria-pressed={accountType === "individual"}
+                      onClick={() => setAccountType("individual")}
+                      className={`flex items-center justify-center gap-2 rounded-[5px] border px-4 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                        accountType === "individual"
+                          ? "border-[#1B4962] bg-[#1B4962] text-white"
+                          : "border-[#DCE4EC] bg-white text-[#102030] hover:border-[#1B4962]"
+                      }`}
+                    >
+                      <User className="w-3.5 h-3.5" />
+                      <span>Individual Account</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={accountType === "joint"}
+                      onClick={() => setAccountType("joint")}
+                      className={`flex items-center justify-center gap-2 rounded-[5px] border px-4 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                        accountType === "joint"
+                          ? "border-[#1B4962] bg-[#1B4962] text-white"
+                          : "border-[#DCE4EC] bg-white text-[#102030] hover:border-[#1B4962]"
+                      }`}
+                    >
+                      <Users className="w-3.5 h-3.5" />
+                      <span>Joint Account</span>
+                    </button>
+                  </div>
                 </div>
-                <input
-                  type="checkbox"
-                  checked={emailAlerts}
-                  onChange={(e) => setEmailAlerts(e.target.checked)}
-                  className="w-4 h-4 accent-[#1B4962]"
-                />
-              </label>
 
-              <label className="flex items-center justify-between gap-4 py-2 cursor-pointer">
-                <div>
-                  <p className="text-xs font-semibold text-slate-800">
-                    Enhanced Payout Verification Flag
+                {accountType === "joint" ? (
+                  <div className="rounded-[5px] bg-[#F6F8FA] border border-[#DCE4EC] p-4 space-y-4">
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <FormField id="set-joint-name" label="Co-Holder Full Name">
+                        <TextInput
+                          id="set-joint-name"
+                          required
+                          maxLength={120}
+                          value={jointHolderName}
+                          onChange={(e) => setJointHolderName(e.target.value)}
+                          placeholder="Full legal name"
+                        />
+                      </FormField>
+                      <FormField id="set-joint-email" label="Co-Holder Email Address">
+                        <TextInput
+                          id="set-joint-email"
+                          type="email"
+                          required
+                          maxLength={200}
+                          value={jointHolderEmail}
+                          onChange={(e) => setJointHolderEmail(e.target.value)}
+                          placeholder="coholder@domain.com"
+                        />
+                      </FormField>
+                    </div>
+                    <p className="text-xs text-[#4A5B6C] leading-relaxed">
+                      Joint Account status activates immediately upon saving and automatically sends an email confirmation notice to your primary address, your co-holder, and BitfuryTech administration.
+                    </p>
+                  </div>
+                ) : (
+                  <p className="text-xs text-[#4A5B6C] leading-relaxed">
+                    Individual accounts operate under sole primary holder custody without a listed co-holder.
                   </p>
-                  <p className="text-xs text-slate-500">
-                    Require manual confirmation sign-off prior to outbound withdrawal settlement.
-                  </p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={twoFactorEnabled}
-                  onChange={(e) => setTwoFactorEnabled(e.target.checked)}
-                  className="w-4 h-4 accent-[#1B4962]"
-                />
-              </label>
+                )}
 
-              <Button type="submit" loading={saving}>
-                Save Preferences
-              </Button>
-            </form>
-          </CardBody>
-        </Card>
+                <Button type="submit" loading={ownershipBusy}>
+                  {accountType === "joint"
+                    ? activeOwnership.accountType === "joint"
+                      ? "Update Joint Co-Holder & Notify"
+                      : "Activate Joint Account"
+                    : "Save Individual Account"}
+                </Button>
+              </form>
+            </CardBody>
+          </Card>
+
+          <Card>
+            <CardHeader
+              title="Notification & Payout Security Preferences"
+              subtitle="Saved securely through authenticated backend profile validation"
+              action={<DashboardSymbol icon={Shield} tone="navy" size="md" />}
+            />
+            <CardBody className="space-y-5">
+              {error && (
+                <NotificationBanner
+                  tone="error"
+                  message={error}
+                  onDismiss={() => setError(null)}
+                />
+              )}
+              {saved && (
+                <NotificationBanner
+                  tone="success"
+                  message="Security and notification settings updated."
+                  onDismiss={() => setSaved(false)}
+                />
+              )}
+
+              <form onSubmit={handleSavePreferences} className="space-y-4">
+                <FormField id="set-rail" label="Default Settlement Rail">
+                  <SelectInput
+                    id="set-rail"
+                    value={preferredRail}
+                    onChange={(e) =>
+                      setPreferredRail(
+                        e.target.value as
+                          | "USDT (TRC20)"
+                          | "Bitcoin (BTC)"
+                          | "Ethereum (ETH)"
+                          | "Bank Wire"
+                      )
+                    }
+                  >
+                    <option value="USDT (TRC20)">USDT (TRC20)</option>
+                    <option value="Bitcoin (BTC)">Bitcoin (BTC)</option>
+                    <option value="Ethereum (ETH)">Ethereum (ETH)</option>
+                    <option value="Bank Wire">Bank Wire</option>
+                  </SelectInput>
+                </FormField>
+
+                <label className="flex items-center justify-between gap-4 py-2 border-b border-slate-100 cursor-pointer">
+                  <div>
+                    <p className="text-xs font-semibold text-slate-800">
+                      Settlement &amp; Ledger Email Alerts
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      Receive alerts when deposits, withdrawals, or allocations settle.
+                    </p>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={emailAlerts}
+                    onChange={(e) => setEmailAlerts(e.target.checked)}
+                    className="w-4 h-4 accent-[#1B4962]"
+                  />
+                </label>
+
+                <label className="flex items-center justify-between gap-4 py-2 cursor-pointer">
+                  <div>
+                    <p className="text-xs font-semibold text-slate-800">
+                      Enhanced Payout Verification Flag
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      Require manual confirmation sign-off prior to outbound withdrawal settlement.
+                    </p>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={twoFactorEnabled}
+                    onChange={(e) => setTwoFactorEnabled(e.target.checked)}
+                    className="w-4 h-4 accent-[#1B4962]"
+                  />
+                </label>
+
+                <Button type="submit" loading={saving}>
+                  Save Preferences
+                </Button>
+              </form>
+            </CardBody>
+          </Card>
+        </div>
 
         <div className="lg:col-span-5 min-w-0 space-y-6">
+          <Card>
+            <CardHeader
+              title="Dashboard Background Appearance"
+              subtitle="Switch across all investor & admin dashboard sections"
+              action={
+                <DashboardSymbol
+                  icon={isNavyTheme ? Moon : Sun}
+                  tone={isNavyTheme ? "navy" : "amber"}
+                  size="md"
+                />
+              }
+            />
+            <CardBody className="space-y-4 text-xs">
+              <div className="flex items-center justify-between gap-4 rounded-[5px] bg-[#F6F8FA] border border-[#DCE4EC] px-3.5 py-3">
+                <div className="min-w-0">
+                  <p className="font-semibold text-[#102030]">
+                    Navy Dark Blue Background
+                  </p>
+                  <p className="text-[#4A5B6C] mt-0.5">
+                    {isNavyTheme
+                      ? "Active across all dashboard sections"
+                      : "Currently using Light Canvas"}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={isNavyTheme}
+                  aria-label="Toggle Navy Dark Blue dashboard background"
+                  onClick={toggleTheme}
+                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors cursor-pointer ${
+                    isNavyTheme
+                      ? "bg-[#E94D65] border-[#E94D65]"
+                      : "bg-[#CBD6E2] border-[#B4C3D2]"
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
+                      isNavyTheme ? "translate-x-5.5" : "translate-x-1"
+                    }`}
+                  />
+                </button>
+              </div>
+
+              <div
+                role="group"
+                aria-label="Dashboard background theme options"
+                className="grid grid-cols-2 gap-2.5"
+              >
+                <button
+                  type="button"
+                  aria-pressed={!isNavyTheme}
+                  onClick={() => setTheme("light")}
+                  className={`flex items-center justify-center gap-2 rounded-[5px] border px-3 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    !isNavyTheme
+                      ? "border-[#1B4962] bg-[#1B4962] text-white"
+                      : "border-[#DCE4EC] bg-white text-[#102030] hover:border-[#1B4962]"
+                  }`}
+                >
+                  <Sun className="w-3.5 h-3.5" />
+                  <span>Light Canvas</span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={isNavyTheme}
+                  onClick={() => setTheme("navy")}
+                  className={`flex items-center justify-center gap-2 rounded-[5px] border px-3 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    isNavyTheme
+                      ? "border-[#E94D65] bg-[#1B4962] text-white"
+                      : "border-[#DCE4EC] bg-white text-[#102030] hover:border-[#1B4962]"
+                  }`}
+                >
+                  <Moon className="w-3.5 h-3.5" />
+                  <span>Navy Dark Blue</span>
+                </button>
+              </div>
+            </CardBody>
+          </Card>
+
           <Card>
             <CardHeader
               title="Password & Authentication Security"

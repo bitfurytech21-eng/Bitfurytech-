@@ -1,19 +1,20 @@
 import { Fragment } from "react";
+import { useDashboardTheme } from "../../context/DashboardThemeContext";
 import { DashboardOverviewDTO } from "../../services/dashboardApi";
 import { formatUsd } from "../../trading/tradingPage";
 import { Card, CardBody, CardHeader } from "../ui";
-
-const SECTOR_PALETTE: Record<string, string> = {
-  crypto: "#E94D65",
-  stock: "#1B4962",
-  estate: "#2E7D9B",
-};
 
 interface PortfolioChartsProps {
   data: DashboardOverviewDTO;
 }
 
 export default function PortfolioCharts({ data }: PortfolioChartsProps) {
+  const { isNavyTheme } = useDashboardTheme();
+  const sectorPalette: Record<string, string> = {
+    crypto: "#E94D65",
+    stock: isNavyTheme ? "#3B82A6" : "#1B4962",
+    estate: isNavyTheme ? "#52B2CF" : "#2E7D9B",
+  };
   const { metrics, portfolioSummary } = data;
   const totalCapital =
     metrics.availableBalance + metrics.activeInvested + metrics.pendingPayments;
@@ -22,7 +23,7 @@ export default function PortfolioCharts({ data }: PortfolioChartsProps) {
     {
       label: "Available Liquidity",
       value: metrics.availableBalance,
-      color: "#1B4962",
+      color: isNavyTheme ? "#3B82A6" : "#1B4962",
     },
     {
       label: "Active Invested",
@@ -53,7 +54,7 @@ export default function PortfolioCharts({ data }: PortfolioChartsProps) {
       const arcLength = fraction * circumference;
       const segment = {
         ...bucket,
-        color: SECTOR_PALETTE[bucket.category] ?? "#1B4962",
+        color: sectorPalette[bucket.category] ?? (isNavyTheme ? "#3B82A6" : "#1B4962"),
         dashArray: `${arcLength} ${Math.max(0, circumference - arcLength)}`,
         dashOffset: -cumulativeOffset,
       };
@@ -82,7 +83,7 @@ export default function PortfolioCharts({ data }: PortfolioChartsProps) {
                 cy="56"
                 r={radius}
                 fill="transparent"
-                stroke="#EDF3F7"
+                stroke={isNavyTheme ? "#1E3F5C" : "#EDF3F7"}
                 strokeWidth="14"
               />
               {donutSegments.map((seg) => (
@@ -109,7 +110,7 @@ export default function PortfolioCharts({ data }: PortfolioChartsProps) {
 
           <div className="flex-1 w-full grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-2.5 text-xs">
             {portfolioSummary.map((bucket) => {
-              const color = SECTOR_PALETTE[bucket.category] ?? "#1B4962";
+              const color = sectorPalette[bucket.category] ?? (isNavyTheme ? "#3B82A6" : "#1B4962");
               const pct = Math.round(Number(bucket.sharePct) || 0);
               const amount = Number.isFinite(Number(bucket.investedAmount))
                 ? Number(bucket.investedAmount)
