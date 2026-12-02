@@ -299,7 +299,11 @@ const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 
 export function isSafeProfilePhotoUrl(url?: string | null): url is string {
   if (!url || typeof url !== "string") return false;
-  return url.startsWith("/uploads/avatars/") || url.startsWith("https://");
+  return (
+    url.startsWith("/uploads/avatars/") ||
+    url.startsWith("https://") ||
+    /^data:image\\/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(url)
+  );
 }
 
 function readImageAsDataUrl(file: File): Promise<string> {
