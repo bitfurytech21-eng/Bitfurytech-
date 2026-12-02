@@ -4,68 +4,69 @@ const milestones = [
   {
     date: "2011–2016",
     title: "Bitcoin Mining & Custom Silicon",
-    copy: "Bitfury began in the Bitcoin ecosystem, building expertise in mining operations before developing proprietary ASIC semiconductor technology. By 2014, its hardware was reported to account for a substantial share of newly minted Bitcoin.",
-    image: "/images/team-meeting-fade.webp",
-    alt: "Bitfury technology team collaborating in a corporate meeting",
+    copy: "Bitfury began in the Bitcoin ecosystem, building expertise in mining operations and developing proprietary ASIC semiconductor technology. This early work established a foundation in digital infrastructure and applied engineering.",
+    image: "/assets/aistudio/IMG_8366_b9bc1bf3.jpeg",
+    alt: "Leadership team reviewing business and performance charts in a boardroom",
     imageFirst: false,
   },
   {
     date: "2016–2020",
-    title: "Data Centers & Immersion Cooling",
-    copy: "The company expanded its infrastructure capabilities with modular BlockBox data centers and large-scale facilities in regions including Iceland, Georgia, and Norway. Its work on liquid immersion cooling addressed the heat demands of high-density computing.",
-    image: "/images/corporate-video-poster.jpg",
-    alt: "Technology and infrastructure operations",
+    title: "Data Centers & Infrastructure",
+    copy: "The company expanded its infrastructure capabilities, including modular data centers and large-scale facilities. These efforts extended Bitfury's work across the hardware, operations, and systems that support digital networks.",
+    image: "/assets/aistudio/IMG_8367_1fea0347.jpeg",
+    alt: "Colleagues reviewing financial charts together on a computer display",
     imageFirst: true,
   },
   {
     date: "2020–2024",
-    title: "Enterprise Software & Public Spinouts",
-    copy: "Bitfury broadened its technology portfolio with enterprise blockchain and analytics solutions, including Exonum and Crystal. It also separated selected mining operations into independent businesses, creating new opportunities for focused growth.",
-    image: "/images/hero-private-capital.jpg",
-    alt: "Business team reviewing investment and technology information",
+    title: "Enterprise Technology & Digital Assets",
+    copy: "Bitfury broadened its technology portfolio with enterprise blockchain and analytics solutions, while continuing to evolve alongside the wider digital-asset ecosystem.",
+    image: "/assets/aistudio/IMG_8379_6de454a7.jpeg",
+    alt: "Technology executive seated in a modern office",
     imageFirst: false,
   },
   {
-    date: "2025–2026",
+    date: "2025–Today",
     title: "Investment & Venture Building",
-    copy: "Building on its experience across digital infrastructure and emerging technologies, BitfuryTech is presented here as an investment and venture-building platform focused on identifying and supporting technology-led opportunities. Capital commitments and deployment figures should be published only where independently confirmed.",
-    image: "/images/bitfury-history-portrait-1.webp",
-    alt: "Senior technology executive in an office",
+    copy: "Building on experience across digital infrastructure and emerging technologies, BitfuryTech looks toward the next chapter through investment, innovation, and long-term partnerships.",
+    image: "/assets/aistudio/c9d1cd5d-361a-72ac-7842-0d0d62fc526e_b56f286f.jpeg",
+    alt: "Executive portrait in a contemporary office",
     imageFirst: true,
-  },
-  {
-    date: "Looking Ahead",
-    title: "Building What Comes Next",
-    copy: "The next chapter is centred on disciplined investment, responsible innovation, and long-term partnerships across digital infrastructure, enterprise technology, and other emerging sectors.",
-    image: "/images/bitfury-history-portrait-2.webp",
-    alt: "Bitfury executive portrait",
-    imageFirst: false,
   },
 ];
 
 export default function HistoryTimeline() {
   return (
     <section aria-labelledby="bitfury-history-heading" className="border-b border-[#DCE4EC] bg-white">
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="mx-auto mb-12 max-w-3xl text-center">
-          <p className="text-xs font-heading font-bold uppercase tracking-[0.18em] text-[#B92841]">Our Journey</p>
-          <h2 id="bitfury-history-heading" className="mt-3 text-3xl font-heading font-bold tracking-tight text-[#102030] sm:text-4xl">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 sm:py-20">
+        <header className="mx-auto mb-14 max-w-3xl text-center">
+          <p className="text-xs font-heading font-bold uppercase tracking-[0.18em] text-[#B92841]">
+            Our Journey
+          </p>
+          <h2
+            id="bitfury-history-heading"
+            className="mt-3 text-3xl font-heading font-bold tracking-tight text-[#102030] sm:text-4xl"
+          >
             Historical Evolution
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-[#5A6B7C] sm:text-base">
             A timeline of the technology, infrastructure, and strategic developments that shaped the Bitfury story.
           </p>
-        </div>
-        <div className="relative border-x border-t border-[#DCE4EC]">
-          {milestones.map((item, index) => (
-            <article key={item.date} className="relative border-b border-[#DCE4EC] px-5 pb-9 pt-14 sm:px-8 sm:pb-12 sm:pt-16">
+        </header>
+
+        <div className="border-x border-t border-[#DCE4EC]">
+          {milestones.map((item) => (
+            <article
+              key={item.date}
+              className="relative border-b border-[#DCE4EC] px-5 pb-8 pt-14 sm:px-8 sm:pb-12 sm:pt-16"
+            >
               <span className="absolute -top-px left-5 inline-flex min-h-11 items-center bg-[#C95D68] px-5 text-sm font-semibold text-white sm:left-8 sm:px-7">
                 {item.date}
               </span>
               <h3 className="mb-6 text-2xl font-heading font-bold leading-tight text-[#102030] sm:text-3xl">
                 {item.title}
               </h3>
-              <div className={`grid items-start gap-6 md:grid-cols-2 md:gap-8 ${item.imageFirst ? "" : ""}`}>
+              <div className="grid items-start gap-6 md:grid-cols-2 md:gap-8">
                 <div className={`overflow-hidden rounded-sm bg-[#EEF2F5] ${item.imageFirst ? "md:order-1" : "md:order-2"}`}>
                   <img
                     src={item.image}
