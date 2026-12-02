@@ -75,6 +75,7 @@ export default function DashboardLayout({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationMessage[]>([]);
   const [walletBalance, setWalletBalance] = useState<number>(profile?.walletBalance ?? 0);
+  const [totalDeposit, setTotalDeposit] = useState<number>(0);
   const [serverDisplayName, setServerDisplayName] = useState<string>("");
   const [serverPhotoUrl, setServerPhotoUrl] = useState<string | null | undefined>(undefined);
 
@@ -85,11 +86,14 @@ export default function DashboardLayout({
       .catch(() => undefined);
     void sessionApiRequest<{
       account?: { displayName?: string; photoUrl?: string | null };
-      metrics?: { availableBalance?: number };
+      metrics?: { availableBalance?: number; totalDeposit?: number };
     }>("/api/dashboard/overview")
       .then((res) => {
         if (typeof res.metrics?.availableBalance === "number") {
           setWalletBalance(res.metrics.availableBalance);
+        }
+        if (typeof res.metrics?.totalDeposit === "number") {
+          setTotalDeposit(res.metrics.totalDeposit);
         }
         if (res.account?.displayName) {
           setServerDisplayName(res.account.displayName);
@@ -132,6 +136,7 @@ export default function DashboardLayout({
     <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#F6F8FA] text-[#102030] flex">
       <Sidebar
         walletBalance={profile?.walletBalance ?? walletBalance}
+        totalDeposit={totalDeposit}
         isAdmin={isAdmin}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
