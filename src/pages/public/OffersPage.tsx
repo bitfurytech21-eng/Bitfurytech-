@@ -29,6 +29,25 @@ const batches = [
   },
 ];
 
+const historyPhotos = [
+  {
+    src: "/assets/aistudio/IMG_8366_b9bc1bf3.jpeg",
+    alt: "Executives presenting company performance charts in a boardroom",
+  },
+  {
+    src: "/assets/aistudio/IMG_8367_1fea0347.jpeg",
+    alt: "Leadership team meeting around a table with financial charts displayed",
+  },
+  {
+    src: "/assets/aistudio/IMG_8379_6de454a7.jpeg",
+    alt: "Colleagues reviewing business information together in a modern office",
+  },
+  {
+    src: "/assets/aistudio/c9d1cd5d-361a-72ac-7842-0d0d62fc526e_b56f286f.jpeg",
+    alt: "Executive portrait in a contemporary office",
+  },
+];
+
 function SectionTitle({ eyebrow, title, text }: { eyebrow: string; title: string; text?: string }) {
   return (
     <div className="mb-8 max-w-3xl">
@@ -88,7 +107,18 @@ export default function OffersPage() {
             <div>
               <SectionTitle eyebrow="Programme background" title="The origin of BitfuryTech investment programmes" text="The programme concept was developed around increased demand for flexible, home-based access to financial education and investment information. Applicants should independently review product risks and rely on official documentation rather than promotional descriptions alone." />
             </div>
-            <img src="/assets/aistudio/IMG_8366_b9bc1bf3.jpeg" alt="Company history: leadership team reviewing business charts in a boardroom" className="h-80 w-full rounded-sm object-cover" loading="lazy" decoding="async" />
+            <div className="grid grid-cols-2 gap-3" aria-label="BitfuryTech company history photographs">
+              {historyPhotos.map((photo, index) => (
+                <img
+                  key={photo.src}
+                  src={photo.src}
+                  alt={photo.alt}
+                  className={`w-full rounded-sm object-cover ${index === 0 ? "col-span-2 h-56 sm:col-span-1 sm:row-span-2 sm:h-full sm:min-h-72" : "h-32 sm:h-36"}`}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ))}
+            </div>
           </div>
         </section>
 
