@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Activity,
+  Award,
   ArrowDownCircle,
   ArrowUpRight,
   Building2,
@@ -49,6 +50,7 @@ export const DASHBOARD_NAV_ITEMS: DashboardNavItem[] = [
 
 export interface SidebarProps {
   walletBalance: number;
+  totalDeposit: number;
   isAdmin: boolean;
   mobileOpen: boolean;
   onCloseMobile: () => void;
@@ -64,6 +66,7 @@ function isRouteActive(pathname: string, item: DashboardNavItem): boolean {
 
 function SidebarContent({
   walletBalance,
+  totalDeposit,
   isAdmin,
   onNavigate,
   onSignOut,
@@ -71,6 +74,7 @@ function SidebarContent({
   onCloseMobile,
 }: {
   walletBalance: number;
+  totalDeposit: number;
   isAdmin: boolean;
   onNavigate?: () => void;
   onSignOut: () => void;
@@ -142,6 +146,16 @@ function SidebarContent({
               </Link>
             );
           })}
+          {totalDeposit >= 5000 && (
+            <Link
+              to="/dashboard/offers"
+              onClick={onNavigate}
+              className={`flex items-center gap-3 px-3.5 py-2.5 rounded-[5px] text-sm transition-colors whitespace-nowrap ${pathname === "/dashboard/offers" ? "bg-[#E94D65] text-white font-semibold" : "text-slate-100 hover:bg-white/10 hover:text-white font-medium"}`}
+            >
+              <Award className="w-5 h-5 shrink-0" strokeWidth={2} />
+              <span className="truncate">Exclusive Offers</span>
+            </Link>
+          )}
         </nav>
       </div>
 
@@ -179,6 +193,7 @@ function SidebarContent({
 
 export default function Sidebar({
   walletBalance,
+  totalDeposit,
   isAdmin,
   mobileOpen,
   onCloseMobile,
@@ -199,6 +214,7 @@ export default function Sidebar({
         <div className="sticky top-0 h-screen overflow-y-auto">
           <SidebarContent
             walletBalance={walletBalance}
+            totalDeposit={totalDeposit}
             isAdmin={isAdmin}
             onSignOut={onSignOut}
           />
@@ -220,6 +236,7 @@ export default function Sidebar({
           <aside className="relative w-[85%] max-w-[18rem] h-full overflow-y-auto z-10 shadow-xl">
             <SidebarContent
               walletBalance={walletBalance}
+              totalDeposit={totalDeposit}
               isAdmin={isAdmin}
               onNavigate={onCloseMobile}
               onSignOut={() => {
