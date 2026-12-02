@@ -9,6 +9,7 @@ const NAV_LINKS = [
   { to: "/", label: "Home" },
   { to: "/about", label: "About" },
   { to: "/services", label: "Services" },
+  { to: "/offers", label: "Offers" },
   { to: "/investments-catalog", label: "Investment Plans" },
   { to: "/properties", label: "Properties" },
   { to: "/how-it-works", label: "How It Works" },
@@ -276,6 +277,11 @@ export default function PublicLayout({ children }: { children?: React.ReactNode 
               <li>
                 <Link to="/about" className="hover:text-[#E94D65] transition-colors">
                   About BitfuryTech
+                </Link>
+              </li>
+              <li>
+                <Link to="/offers" className="hover:text-[#E94D65] transition-colors">
+                  Privileges &amp; Rewards
                 </Link>
               </li>
               <li>
