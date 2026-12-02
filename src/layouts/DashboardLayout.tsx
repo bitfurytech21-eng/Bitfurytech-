@@ -133,7 +133,7 @@ export default function DashboardLayout({
   };
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#F6F8FA] text-[#102030] flex">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#EAF4FC] text-[#102030] flex">
       <Sidebar
         walletBalance={profile?.walletBalance ?? walletBalance}
         totalDeposit={totalDeposit}
@@ -172,7 +172,7 @@ export default function DashboardLayout({
           onSignOut={() => void handleSignOut()}
         />
 
-        <main className="flex-1 min-w-0 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
+        <main className="flex-1 min-w-0 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6 bg-[#EAF4FC]">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#DCE4EC] pb-4 min-w-0">
             <div className="min-w-0">
               <h1 className="text-xl sm:text-2xl font-bold font-heading tracking-tight text-[#102030] break-words">
