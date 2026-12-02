@@ -1,0 +1,5 @@
+/* Remove the SEC filing card and the programme-background photo panels. */
+section[aria-labelledby="sec-filing-heading"],
+[aria-label="BitfuryTech company history photographs"] {
+  display: none !important;
+}
