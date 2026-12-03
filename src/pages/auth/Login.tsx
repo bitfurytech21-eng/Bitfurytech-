@@ -330,24 +330,6 @@ export default function Login() {
               </button>
           </form>
 
-          <div className="relative flex items-center py-1">
-            <div className="flex-grow border-t border-[#DCE4EC]" />
-            <span className="mx-3 text-[11px] font-medium uppercase tracking-wider text-[#5A6B7C]">
-              Or continue with
-            </span>
-            <div className="flex-grow border-t border-[#DCE4EC]" />
-          </div>
-
-          <button
-            type="button"
-            disabled={authBusy}
-            onClick={handleGoogleLogin}
-            className="w-full inline-flex items-center justify-center gap-2.5 bg-[#1B4962] hover:bg-[#14374B] disabled:opacity-60 text-white font-heading font-bold text-xs py-3 px-4 rounded-none transition-colors cursor-pointer"
-          >
-            <ShieldCheck className="w-4 h-4 text-[#E94D65]" />
-            <span>Sign In with Google Authentication</span>
-          </button>
-
           <div className="pt-4 border-t border-[#DCE4EC] flex flex-wrap items-center justify-between gap-2 text-xs text-[#4A5B6C]">
             <div>
               <span>New to BitfuryTech? </span>
