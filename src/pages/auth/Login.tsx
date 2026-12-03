@@ -36,7 +36,6 @@ export default function Login() {
     clearAuthError,
     signInWithEmail,
     resendVerificationEmail,
-    signInWithGoogle,
   } = useAuth();
 
   const navigate = useNavigate();
@@ -122,17 +121,6 @@ export default function Login() {
       setVerificationNotice(error instanceof Error ? error.message : "Unable to resend the verification email. Please try again.");
     } finally {
       setResendingVerification(false);
-    }
-  };
-
-  const handleGoogleLogin = async () => {
-    setLocalError(null);
-    clearAuthError();
-    const result = await signInWithGoogle();
-    if (result.ok) {
-      navigate(resolveAuthorizedDestination(result.session, fromPath), {
-        replace: true,
-      });
     }
   };
 
